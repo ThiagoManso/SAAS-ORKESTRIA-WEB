@@ -1,8 +1,8 @@
 // Contatos usados pelos formulários do site.
 // Preencha pelo menos um dos dois. O WhatsApp vai com DDI e DDD, só números (ex.: 5511999999999).
 export const CONTACT = {
-  whatsapp: '',
-  email: '',
+  whatsapp: '5511988810083',
+  email: 'thiago.manso@orkestriaos.com.br',
 };
 
 export function hasContact() {
