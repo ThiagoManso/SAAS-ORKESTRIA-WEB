@@ -1,0 +1,38 @@
+@import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Sora:wght@400;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Sora', ui-sans-serif, sans-serif;
+  --color-paper: #EEF2F6;
+  --color-ink: #0F1B2D;
+  --color-ink-soft: #4B5A70;
+  --color-line: #D3DBE5;
+  --color-route: #2D9CFF;
+  --color-ia: #7B5CFF;
+  --color-signal: #FFC531;
+}
+
+@layer base {
+  body { @apply bg-paper text-ink font-sans antialiased; }
+  h1, h2, h3 { @apply font-display text-ink; letter-spacing: -0.02em; }
+  :focus-visible { outline: 3px solid var(--color-route); outline-offset: 2px; border-radius: 4px; }
+}
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50; }
+
+@layer components {
+  .btn-signal { @apply btn bg-signal text-ink hover:bg-[#FFD45C]; box-shadow: inset 0 -3px 0 rgba(15, 27, 45, 0.18); }
+  .btn-line { @apply btn border border-ink/20 bg-white hover:border-ink/50; }
+  .btn-ghost { @apply btn text-ink-soft hover:bg-ink/5 hover:text-ink; }
+  .card { @apply rounded-2xl border border-line bg-white; }
+  .field { @apply flex flex-col gap-1.5 text-sm font-medium; }
+  .field input, .field select, .input {
+    @apply rounded-lg border border-line bg-white px-3 py-2.5 text-base font-normal text-ink;
+  }
+  .field input:focus, .field select:focus, .input:focus { outline: 2px solid var(--color-route); outline-offset: 0; border-color: transparent; }
+  .tbl { @apply w-full text-left text-sm; }
+  .tbl th { @apply border-b border-line px-4 py-3 font-semibold text-ink-soft; }
+  .tbl td { @apply border-b border-line/70 px-4 py-3 align-middle; }
+  .chip { @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold; }
+}
