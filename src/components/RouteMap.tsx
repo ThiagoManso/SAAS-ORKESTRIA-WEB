@@ -100,6 +100,14 @@ export default function RouteMap() {
             <text x={STOPS[s].x * CELL} y={STOPS[s].y * CELL + 4} textAnchor="middle" className="stop-num">{k + 1}</text>
           </g>
         ))}
+        {!reduce && (
+          <g key={`van-${mode}`} aria-hidden="true">
+            <circle r={9} fill="var(--color-signal)" stroke="var(--color-ink)" strokeWidth={2.5} opacity={0}>
+              <animateMotion dur={mode === 'ia' ? '10s' : '22s'} begin="1.8s" repeatCount="indefinite" path={pathFor(order)} />
+              <set attributeName="opacity" to="1" begin="1.8s" />
+            </circle>
+          </g>
+        )}
         <rect x={HUB.x * CELL - 16} y={HUB.y * CELL - 16} width={32} height={32} rx={6} className="hub" />
         <text x={HUB.x * CELL} y={HUB.y * CELL + 4} textAnchor="middle" className="hub-label">HUB</text>
       </svg>
