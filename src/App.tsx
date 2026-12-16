@@ -1,302 +1,285 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import React, { useState } from 'react';
-import { 
-  LayoutDashboard, 
-  Truck, 
-  BarChart3, 
-  Sparkles, 
-  FileText, 
-  ChevronRight,
-  Menu,
-  X,
-  User,
-  ShieldCheck,
-  Calculator,
-  ArrowRight
-} from 'lucide-react';
-import { motion } from 'motion/react';
-import DemoModal from './components/DemoModal';
-import RoiCalculator from './components/RoiCalculator';
-
-const ToolCard = ({ icon: Icon, title, description, badge, color, delay, onClick }: { icon: any, title: string, description: string, badge: string, color: string, delay: number, onClick?: () => void }) => (
-  <motion.div 
-    onClick={onClick}
-    initial={{ opacity: 0, y: 20 }}
-    whileInView={{ opacity: 1, y: 0 }}
-    viewport={{ once: true }}
-    transition={{ delay, duration: 0.5 }}
-    whileHover={{ y: -5 }}
-    className={`bg-white/5 border border-white/10 rounded-2xl p-6 transition-all flex flex-col group relative overflow-hidden h-full cursor-pointer hover:border-[${color}]/50`}
-    style={{ borderColor: `rgba(255, 255, 255, 0.1)` }}
-  >
-    <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-colors`} 
-         style={{ backgroundColor: `${color}20`, color: color }}>
-      <Icon className="w-6 h-6" />
-    </div>
-    
-    <h3 className="text-lg font-bold mb-2 text-white group-hover:text-white transition-colors">{title}</h3>
-    <p className="text-sm text-gray-400 leading-tight mb-auto group-hover:text-gray-300 transition-colors">{description}</p>
-    
-    <div className="mt-4 text-xs font-mono font-bold tracking-wider" style={{ color: color }}>
-      {badge}
-    </div>
-
-    {title === "IA Assistente" && (
-      <div className="absolute top-4 right-4">
-        <span className="flex h-2 w-2">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-purple opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-2 w-2 bg-brand-purple"></span>
-        </span>
-      </div>
-    )}
-  </motion.div>
-);
+import { useState } from 'react';
+import { Menu, X, MapPinned, Webhook, Route, Users } from 'lucide-react';
+import RouteMap from './components/RouteMap';
+import { QuoteForm, TrackForm, PartnerButton } from './components/Forms';
 
 const Logo = () => (
-  <div className="flex items-center gap-4 group cursor-pointer">
-    <div className="relative w-12 h-12 flex items-center justify-center">
-      <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-[0_0_12px_rgba(123,92,255,0.3)]">
-        <defs>
-          <linearGradient id="gradPurpleInput" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#7B5CFF" />
-            <stop offset="100%" stopColor="#2D9CFF" />
-          </linearGradient>
-        </defs>
-        <path 
-          d="M 50 15 A 35 35 0 0 0 15 50" 
-          fill="none" 
-          stroke="url(#gradPurpleInput)" 
-          strokeWidth="8" 
-          strokeLinecap="round"
-          className="group-hover:rotate-[-5deg] transition-transform origin-center duration-500"
-        />
-        <path 
-          d="M 85 50 A 35 35 0 0 1 50 85" 
-          fill="none" 
-          stroke="#2D9CFF" 
-          strokeWidth="8" 
-          strokeLinecap="round"
-          className="group-hover:rotate-[5deg] transition-transform origin-center duration-500"
-        />
-        <circle cx="85" cy="38" r="5.5" fill="#2D9CFF" className="group-hover:scale-125 transition-transform duration-300" />
-        <circle cx="15" cy="62" r="5.5" fill="#7B5CFF" className="group-hover:scale-125 transition-transform duration-300" />
-      </svg>
-    </div>
-    <div className="flex flex-col justify-center -space-y-1">
-      <div className="flex items-baseline">
-        <span className="text-3xl font-light tracking-tight text-white/90 font-display">Orkestria</span>
-        <span className="text-3xl font-black tracking-tight text-brand-blue font-display ml-1.5">OS</span>
-      </div>
-      <div className="text-[8px] md:text-[9px] font-bold tracking-[0.2em] text-gray-500 uppercase">
-        Orquestre. Gerencie. Evolua.
-      </div>
-    </div>
-  </div>
+  <a href="#topo" className="flex items-center gap-3" aria-label="Orkestria OS, início">
+    <svg viewBox="0 0 100 100" className="h-9 w-9" aria-hidden="true">
+      <path d="M 50 15 A 35 35 0 0 0 15 50" fill="none" stroke="#7B5CFF" strokeWidth="9" strokeLinecap="round" />
+      <path d="M 85 50 A 35 35 0 0 1 50 85" fill="none" stroke="#2D9CFF" strokeWidth="9" strokeLinecap="round" />
+      <circle cx="85" cy="38" r="6" fill="#2D9CFF" />
+      <circle cx="15" cy="62" r="6" fill="#7B5CFF" />
+    </svg>
+    <span className="font-display text-xl tracking-tight">
+      <span className="font-normal">Orkestria</span> <span className="font-bold">OS</span>
+    </span>
+  </a>
 );
 
+const NAV = [
+  ['Serviços', '#servicos'],
+  ['Como funciona', '#como-funciona'],
+  ['API', '#api'],
+  ['Para quem', '#para-quem'],
+  ['Rastreio', '#rastreio'],
+];
+
+const SERVICES = [
+  { name: 'Mesmo dia', when: 'Pedido até o horário de corte, entregue no mesmo dia', who: 'Lojas e e-commerces locais' },
+  { name: 'Dia seguinte', when: 'Coletado hoje, entregue amanhã', who: 'E-commerce e indústria' },
+  { name: 'Agendada', when: 'Na janela de horário que o seu cliente escolher', who: 'Itens de valor e B2B' },
+  { name: 'Coleta programada', when: 'Todos os dias ou quando você pedir', who: 'Quem despacha com frequência' },
+  { name: 'Logística reversa', when: 'Buscamos trocas e devoluções na casa do cliente', who: 'Moda e eletrônicos' },
+  { name: 'Ponto de retirada', when: 'Seu cliente retira numa loja parceira perto dele', who: 'Quem quer menos entregas perdidas' },
+];
+
+const STEPS = [
+  ['Você cria o pedido', 'Pela API, pela integração com a sua loja ou pelo painel.'],
+  ['A gente coleta', 'Na sua porta, com frota própria ou motorista parceiro.'],
+  ['Triagem no hub', 'Cada volume é etiquetado, lido e separado por região.'],
+  ['A IA monta as rotas', 'Paradas em sequência, com hora prevista para cada uma.'],
+  ['Entregue e comprovado', 'Foto e assinatura na entrega, aviso automático ao seu cliente.'],
+];
+
+const AI = [
+  ['Roteirização', 'Ordena as paradas de cada motorista considerando trânsito, janelas de entrega e capacidade do veículo.'],
+  ['Hora prevista em tempo real', 'O seu cliente sabe quando a entrega chega, e o seu SAC recebe menos ligações.'],
+  ['Quem leva cada pedido', 'Distribui as entregas entre frota própria e parceiros pela proximidade e pelo custo.'],
+  ['Menos entrega perdida', 'Identifica endereços com risco de ausência e oferece reagendamento ou ponto de retirada.'],
+];
+
+const AUDIENCE = [
+  ['E-commerce', 'Frete competitivo, prazo curto e rastreio que responde o "cadê meu pedido" por você.'],
+  ['Indústrias e gráficas', 'Coleta programada e entrega expressa para volumes pequenos e urgentes.'],
+  ['Varejo com loja física', 'Entregas a partir da loja e retirada em pontos parceiros.'],
+  ['Marketplaces', 'Cotação, etiqueta e rastreio integrados para todos os vendedores.'],
+  ['Transportadoras regionais', 'Use o software Orkestria na sua frota ou receba carga como parceira.'],
+];
+
+const RESOURCES = [
+  ['Cotação', 'preço e prazo por CEP, para mostrar no checkout'],
+  ['Pedidos', 'criar, consultar e cancelar entregas, uma a uma ou em lote'],
+  ['Etiquetas', 'código de barras e QR code para cada volume'],
+  ['Coletas', 'agendar a busca no seu endereço'],
+  ['Rastreio', 'status, histórico e link público para o consumidor'],
+  ['Webhooks', 'aviso automático a cada mudança de status'],
+];
+
+const SNIPPET = `POST /v1/pedidos
+{
+  "servico": "dia_seguinte",
+  "coleta":  { "cep": "06454-000" },
+  "destino": {
+    "nome": "Ana Souza",
+    "cep": "04538-133",
+    "numero": "1200"
+  },
+  "volumes": [{ "peso_kg": 1.4 }],
+  "webhook": "https://sualoja.com.br/frete"
+}
+
+201 Created
+{
+  "id": "ork_8F3K2Q",
+  "status": "aguardando_coleta",
+  "rastreio": "https://orkestriaos.com.br/r/8F3K2Q"
+}`;
+
 export default function App() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isDemoOpen, setIsDemoOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
 
   return (
-    <div className="min-h-screen bg-brand-bg text-white font-sans selection:bg-brand-purple/30 selection:text-white overflow-x-hidden flex flex-col">
-      {/* Header */}
-      <header className="flex items-center justify-between px-6 md:px-10 h-24 border-b border-white/5 bg-brand-bg/80 backdrop-blur-xl sticky top-0 z-50">
-        <Logo />
+    <div id="topo" className="min-h-screen">
+      <a href="#conteudo" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 btn-signal z-50">Pular para o conteúdo</a>
 
-        <nav className="hidden lg:flex gap-10 text-sm font-semibold tracking-wide text-gray-400">
-          <a href="#" className="text-white border-b-2 border-brand-purple pb-1 transition-all">Torre de Controle</a>
-          <a href="#calculadora" className="hover:text-white transition-all">Calculadora ROI</a>
-          <a href="#modulos" className="hover:text-white transition-all">Módulos & IA</a>
-          <a href="#vantagens" className="hover:text-white transition-all">Segurança CNPJ</a>
-        </nav>
-
-        <div className="flex items-center gap-4">
-          <div className="hidden xl:block text-right">
-            <p className="text-[10px] text-gray-500 font-mono uppercase tracking-widest">SaaS MULTI-TENANT</p>
-            <p className="text-sm text-emerald-400 font-semibold">100% Online</p>
-          </div>
-
-          <a
-            href="http://localhost:5173"
-            target="_blank"
-            rel="noreferrer"
-            className="hidden sm:inline-flex px-4 py-2 rounded-xl border border-white/10 hover:border-white/30 text-xs font-bold transition-all text-gray-300 hover:text-white"
-          >
-            Login Clientes
-          </a>
-
-          <button
-            onClick={() => setIsDemoOpen(true)}
-            className="px-5 py-2.5 bg-gradient-to-r from-brand-cyan to-blue-600 rounded-xl text-xs font-bold text-white hover:opacity-90 transition-all shadow-md shadow-cyan-500/20"
-          >
-            Testar Demo 7 Dias
-          </button>
-
-          <button className="md:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)}>
-            {isMenuOpen ? <X /> : <Menu />}
-          </button>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="flex-1 flex flex-col gap-16">
-        <section className="p-6 md:p-10 max-w-5xl mx-auto w-full pt-12">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.8 }}
-          >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-purple/10 border border-brand-purple/30 text-brand-purple text-xs font-bold uppercase tracking-widest mb-6">
-              <ShieldCheck size={14} />
-              <span>SISTEMA INTELIGENTE DE GESTÃO DE FROTA</span>
-            </div>
-            
-            <h1 className="text-5xl md:text-7xl font-extrabold tracking-tighter leading-none mb-6">
-              Orquestre sua frota. <span className="text-gradient">Reduza custos.</span> <br />
-              <span className="text-white">Evolua com IA.</span>
-            </h1>
-            
-            <p className="text-gray-400 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
-              O Orkestria OS é a plataforma SaaS all-in-one para transportadoras e frotas. Roteirização inteligente, controle de motoristas, acareação ao vivo e inspeção veicular com Inteligência Artificial.
-            </p>
-            
-            <div className="flex flex-wrap items-center gap-4">
-              <motion.button 
-                onClick={() => setIsDemoOpen(true)}
-                whileHover={{ scale: 1.03 }}
-                whileTap={{ scale: 0.97 }}
-                className="px-8 py-4 bg-gradient-to-r from-brand-cyan to-blue-600 hover:opacity-95 text-white rounded-xl font-bold text-sm transition-all flex items-center gap-2 shadow-[0_10px_30px_rgba(45,156,255,0.3)] group"
-              >
-                <span>TESTAR DEMO 7 DIAS GRÁTIS</span>
-                <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </motion.button>
-
-              <a 
-                href="#calculadora"
-                className="px-7 py-4 bg-white/5 hover:bg-white/10 border border-white/10 text-white rounded-xl font-bold text-sm transition-all flex items-center gap-2"
-              >
-                <Calculator size={16} className="text-brand-cyan" />
-                <span>Simular Economia</span>
-              </a>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* Cards Grid - 5 Columns on Desktop */}
-        <section id="modulos" className="px-6 md:px-10 max-w-7xl mx-auto w-full">
-          <div className="mb-8">
-            <span className="text-xs font-bold uppercase tracking-wider text-brand-cyan">
-              Módulos Integrados
-            </span>
-            <h2 className="text-2xl sm:text-3xl font-bold mt-1">
-              Tudo o que sua operação precisa em uma única tela
-            </h2>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <ToolCard 
-              icon={LayoutDashboard}
-              title="Torre de Controle"
-              description="Visão tempo real da frota, entregas diárias e alertas de gargalo."
-              badge="EM TEMPO REAL"
-              color="#7B5CFF"
-              delay={0.1}
-              onClick={() => setIsDemoOpen(true)}
-            />
-            <ToolCard 
-              icon={Truck}
-              title="Gestão de Veículos"
-              description="Checklist visual com Inteligência Artificial, manutenções e documentação."
-              badge="INSPEÇÃO POR IA"
-              color="#2D9CFF"
-              delay={0.2}
-              onClick={() => setIsDemoOpen(true)}
-            />
-            <ToolCard 
-              icon={BarChart3}
-              title="Rotas & Otimização"
-              description="Roteirização algorítmica reduzindo em média 21% do consumo de combustível."
-              badge="IA ROUTING"
-              color="#00D1B2"
-              delay={0.3}
-              onClick={() => setIsDemoOpen(true)}
-            />
-            <ToolCard 
-              icon={Sparkles}
-              title="IA Assistente"
-              description="Diagnósticos preditivos para evitar atrasos e reentregas em campo."
-              badge="READY"
-              color="#7B5CFF"
-              delay={0.4}
-              onClick={() => setIsDemoOpen(true)}
-            />
-            <ToolCard 
-              icon={FileText}
-              title="Acareação & Custos"
-              description="Banco de demandas isolado por empresa/CNPJ e controle financeiro."
-              badge="MULTI-TENANT"
-              color="#9CA3AF"
-              delay={0.5}
-              onClick={() => setIsDemoOpen(true)}
-            />
-          </div>
-        </section>
-
-        {/* Simulador Interativo (ROI Calculator) */}
-        <RoiCalculator onOpenDemo={() => setIsDemoOpen(true)} />
-
-        {/* Seção de Isolamento por CNPJ e Segurança */}
-        <section id="vantagens" className="px-6 md:px-10 max-w-5xl mx-auto w-full py-12">
-          <div className="bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10 rounded-3xl p-8 md:p-12 flex flex-col md:flex-row items-center justify-between gap-8">
-            <div className="space-y-4 max-w-xl">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-bold uppercase">
-                <ShieldCheck size={14} />
-                <span>Segurança e Privacidade</span>
-              </div>
-              <h3 className="text-2xl md:text-3xl font-extrabold text-white">
-                Isolamento de Dados 100% por CNPJ
-              </h3>
-              <p className="text-gray-400 text-sm leading-relaxed">
-                Cada empresa possui seu próprio ambiente segregado. Seus motoristas, rotas e custos jamais serão acessados ou visualizados por terceiros. Além disso, ao acessar pela primeira vez, sua equipe recebe um <strong>Tutorial Interativo por Módulo</strong> para começar a operar sem dúvidas.
-              </p>
-            </div>
-            <button
-              onClick={() => setIsDemoOpen(true)}
-              className="px-8 py-4 bg-brand-cyan hover:bg-cyan-500 text-white font-bold rounded-2xl transition-all shadow-lg shadow-cyan-500/20 flex-shrink-0"
-            >
-              Solicitar 7 Dias para Meu CNPJ
+      <header className="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur">
+        <div className="wrap flex h-16 items-center justify-between gap-6">
+          <Logo />
+          <nav aria-label="Principal" className="hidden lg:flex gap-7 text-sm font-medium text-ink-soft">
+            {NAV.map(([t, h]) => <a key={h} href={h} className="hover:text-ink">{t}</a>)}
+          </nav>
+          <div className="flex items-center gap-3">
+            <a href="#cotacao" className="btn-signal hidden sm:inline-flex py-2 text-sm">Cotar frete</a>
+            <button className="lg:hidden p-2" aria-expanded={menu} aria-controls="menu-movel" aria-label={menu ? 'Fechar menu' : 'Abrir menu'} onClick={() => setMenu(!menu)}>
+              {menu ? <X /> : <Menu />}
             </button>
           </div>
+        </div>
+        {menu && (
+          <nav id="menu-movel" aria-label="Menu" className="lg:hidden border-t border-line bg-paper">
+            <div className="wrap flex flex-col py-3">
+              {NAV.map(([t, h]) => <a key={h} href={h} onClick={() => setMenu(false)} className="py-2.5 font-medium">{t}</a>)}
+              <a href="#cotacao" onClick={() => setMenu(false)} className="btn-signal mt-2">Cotar frete</a>
+            </div>
+          </nav>
+        )}
+      </header>
+
+      <main id="conteudo">
+        {/* Topo */}
+        <section className="wrap grid items-center gap-12 pt-14 pb-20 md:pt-20 lg:grid-cols-[1fr_1.05fr]">
+          <div>
+            <h1 className="text-[2.6rem] leading-[1.04] md:text-6xl font-bold">
+              Entrega de última milha, com rota pensada por IA.
+            </h1>
+            <p className="lead mt-6">
+              A Orkestria coleta na sua empresa e entrega na porta do seu cliente.
+              Integre pela API, acompanhe cada pacote em tempo real e pague por entrega.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href="#cotacao" className="btn-signal">Cotar frete</a>
+              <a href="#api" className="btn-line">Ver a API</a>
+            </div>
+            <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-3 text-sm text-ink-soft max-w-md">
+              <li className="flex items-center gap-2"><MapPinned size={18} className="text-route" aria-hidden />Mesmo dia e dia seguinte</li>
+              <li className="flex items-center gap-2"><Webhook size={18} className="text-route" aria-hidden />API e webhooks</li>
+              <li className="flex items-center gap-2"><Route size={18} className="text-ia" aria-hidden />Roteirização com IA</li>
+              <li className="flex items-center gap-2"><Users size={18} className="text-route" aria-hidden />Frota própria e parceiros</li>
+            </ul>
+          </div>
+          <RouteMap />
         </section>
 
-        {/* Background Animation Element */}
-        <div className="fixed bottom-0 right-0 w-[500px] h-[500px] bg-brand-purple/5 blur-[150px] -z-10 rounded-full" />
+        {/* Serviços */}
+        <section id="servicos" className="section bg-white border-y border-line">
+          <div className="wrap">
+            <h2 className="h2">Um serviço para cada tipo de entrega</h2>
+            <p className="lead mt-4">Começamos por uma região e crescemos com densidade de entregas, para manter o prazo e o preço.</p>
+            <ul className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {SERVICES.map(s => (
+                <li key={s.name} className="label-card flex flex-col">
+                  <div className="barcode w-24" aria-hidden />
+                  <h3 className="mt-4 text-xl font-semibold">{s.name}</h3>
+                  <p className="mt-2 text-ink">{s.when}</p>
+                  <div className="mt-auto pt-5"><p className="border-t border-dashed border-ink/25 pt-3 text-sm text-ink-soft">Indicado para: {s.who}</p></div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        {/* Como funciona */}
+        <section id="como-funciona" className="section">
+          <div className="wrap">
+            <h2 className="h2">Do seu estoque à porta do cliente em cinco passos</h2>
+            <ol className="mt-12 grid gap-8 md:grid-cols-5 md:gap-5 relative">
+              <div aria-hidden className="hidden md:block absolute left-5 right-[18%] top-5 h-[3px] bg-route/30" />
+              {STEPS.map(([t, d], i) => (
+                <li key={t} className="relative">
+                  <span className={`relative z-10 grid h-10 w-10 place-items-center rounded-full font-display font-semibold ${i === 3 ? 'bg-ia text-white' : 'bg-ink text-paper'}`}>{i + 1}</span>
+                  <h3 className="mt-4 text-lg font-semibold">{t}</h3>
+                  <p className="mt-1.5 text-ink-soft">{d}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* IA */}
+        <section className="section bg-ink text-paper">
+          <div className="wrap grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
+            <div>
+              <h2 className="h2 !text-white">A inteligência fica com a gente. O resultado chega no seu frete.</h2>
+              <p className="lead mt-5 !text-[#B7C2D3]">
+                Cada rota é planejada antes de o motorista sair. Quanto mais entregas a rede faz, mais precisa fica a previsão.
+              </p>
+            </div>
+            <dl className="grid gap-8 sm:grid-cols-2">
+              {AI.map(([t, d]) => (
+                <div key={t} className="border-l-2 border-ia pl-5">
+                  <dt className="font-display text-lg font-semibold text-white">{t}</dt>
+                  <dd className="mt-2 text-[#B7C2D3]">{d}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* API */}
+        <section id="api" className="section">
+          <div className="wrap grid gap-12 lg:grid-cols-2 lg:items-start">
+            <div>
+              <h2 className="h2">Integre em dias, não em meses</h2>
+              <p className="lead mt-4">
+                Uma API REST simples para criar entregas, acompanhar cada pacote e receber avisos automáticos. Documentação e ambiente de testes para os primeiros clientes.
+              </p>
+              <dl className="mt-10 divide-y divide-line border-y border-line">
+                {RESOURCES.map(([t, d]) => (
+                  <div key={t} className="grid grid-cols-[8rem_1fr] gap-4 py-3.5">
+                    <dt className="font-semibold">{t}</dt>
+                    <dd className="text-ink-soft">{d}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-8 text-sm text-ink-soft">
+                Integrações em preparação: Shopify, Nuvemshop, VTEX, WooCommerce, Tray, Bling e Tiny.
+              </p>
+            </div>
+            <figure className="rounded-2xl bg-ink p-6 md:p-8 overflow-x-auto">
+              <figcaption className="mb-4 text-sm text-[#B7C2D3]">Criar uma entrega</figcaption>
+              <pre className="text-[13px] leading-relaxed text-[#E3E9F0]"><code>{SNIPPET}</code></pre>
+            </figure>
+          </div>
+        </section>
+
+        {/* Para quem */}
+        <section id="para-quem" className="section bg-white border-y border-line">
+          <div className="wrap">
+            <h2 className="h2">Feito para quem vende e precisa entregar</h2>
+            <dl className="mt-12 grid gap-x-12 gap-y-8 md:grid-cols-2">
+              {AUDIENCE.map(([t, d]) => (
+                <div key={t}>
+                  <dt className="font-display text-xl font-semibold">{t}</dt>
+                  <dd className="mt-2 text-ink-soft">{d}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
+
+        {/* Cotação */}
+        <section id="cotacao" className="section">
+          <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+            <div>
+              <h2 className="h2">Cote o frete da sua operação</h2>
+              <p className="lead mt-4">Conte de onde sai e para onde vai. Respondemos com preço por entrega e prazo para a sua região.</p>
+            </div>
+            <div className="rounded-2xl bg-white p-6 md:p-8 border border-line">
+              <QuoteForm />
+            </div>
+          </div>
+        </section>
+
+        {/* Rastreio + parceiros */}
+        <section id="rastreio" className="section pt-0">
+          <div className="wrap grid gap-6 lg:grid-cols-3">
+            <div className="rounded-2xl bg-ink p-6 md:p-8 text-paper">
+              <h2 className="text-2xl font-semibold !text-white">Rastreie seu pedido</h2>
+              <p className="mt-2 mb-5 text-[#B7C2D3]">Digite o código que você recebeu da loja.</p>
+              <TrackForm />
+            </div>
+            <div className="rounded-2xl bg-white border border-line p-6 md:p-8">
+              <h2 className="text-2xl font-semibold">Dirija com a Orkestria</h2>
+              <p className="mt-2 mb-5 text-ink-soft">Rotas prontas no app, pagamento por entrega e suporte durante o dia.</p>
+              <PartnerButton kind="motorista" />
+            </div>
+            <div className="rounded-2xl bg-white border border-line p-6 md:p-8">
+              <h2 className="text-2xl font-semibold">Seja um ponto de retirada</h2>
+              <p className="mt-2 mb-5 text-ink-soft">Receba pacotes na sua loja e ganhe por volume retirado, com mais gente passando na sua porta.</p>
+              <PartnerButton kind="ponto" />
+            </div>
+          </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <footer className="px-6 md:px-10 py-8 border-t border-white/5 flex flex-col md:flex-row items-center justify-between gap-6 text-[10px] md:text-xs text-gray-500 uppercase tracking-widest mt-auto">
-        <div className="flex flex-wrap justify-center md:justify-start gap-6">
-          <span>© 2026 Orkestria OS</span>
-          <span className="text-gray-700 hidden md:inline">|</span>
-          <a href="#" className="hover:text-white transition-colors">Privacidade</a>
-          <a href="#" className="hover:text-white transition-colors">Termos de Uso</a>
-        </div>
-        <div className="flex flex-col md:flex-row items-center gap-4">
-          <span className="text-brand-purple font-bold">Inteligência que move operações.</span>
-          <div className="flex items-center gap-2">
-            <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-            <span className="text-gray-600">Data Center: São Paulo (SP-01)</span>
-          </div>
+      <footer className="border-t border-line">
+        <div className="wrap flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between text-sm text-ink-soft">
+          <Logo />
+          <p>Entregas de última milha com roteirização por IA e integração via API.</p>
+          <p>© {new Date().getFullYear()} Orkestria OS</p>
         </div>
       </footer>
-
-      {/* Modal de Demo SaaS */}
-      <DemoModal isOpen={isDemoOpen} onClose={() => setIsDemoOpen(false)} />
     </div>
   );
 }
-
