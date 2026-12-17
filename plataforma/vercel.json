@@ -1,1 +1,7 @@
-{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }
+{
+  "rewrites": [
+    { "source": "/api/v1/:path*", "destination": "https://cggnlbeacrseckcmjlbt.supabase.co/functions/v1/api/v1/:path*" },
+    { "source": "/api/v1", "destination": "https://cggnlbeacrseckcmjlbt.supabase.co/functions/v1/api/v1" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

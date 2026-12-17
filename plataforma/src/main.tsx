@@ -7,6 +7,8 @@ import RastreioPublico from './pages/Rastreio';
 import Cliente from './areas/Cliente';
 import Motorista from './areas/Motorista';
 import Torre from './areas/Torre';
+import Integracao from './areas/cliente/Integracao';
+import Desenvolvedores from './pages/Desenvolvedores';
 import './index.css';
 
 function Protegida({ papeis, children }: { papeis: string[]; children: ReactNode }) {
@@ -33,6 +35,8 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/r" element={<RastreioPublico />} />
           <Route path="/r/:codigo" element={<RastreioPublico />} />
           <Route path="/cliente" element={<Protegida papeis={['cliente']}><Cliente /></Protegida>} />
+          <Route path="/cliente/integracao" element={<Protegida papeis={['cliente']}><Integracao /></Protegida>} />
+          <Route path="/desenvolvedores" element={<Desenvolvedores />} />
           <Route path="/motorista" element={<Protegida papeis={['motorista']}><Motorista /></Protegida>} />
           <Route path="/torre" element={<Protegida papeis={['operacao', 'admin']}><Torre /></Protegida>} />
           <Route path="*" element={<Navigate to="/" replace />} />

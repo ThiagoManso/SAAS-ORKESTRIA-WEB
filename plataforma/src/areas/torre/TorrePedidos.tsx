@@ -14,7 +14,7 @@ export default function TorrePedidos() {
   const [detalhe, setDetalhe] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.from('pedidos').select('id, codigo_rastreio, destinatario_nome, bairro, status, valor_centavos, peso_total_kg, criado_em, clientes(razao_social, nome_fantasia)')
+    supabase.from('pedidos').select('id, codigo_rastreio, destinatario_nome, bairro, status, valor_centavos, peso_total_kg, criado_em, clientes(razao_social, nome_fantasia)').eq('teste', false)
       .order('criado_em', { ascending: false }).limit(1000)
       .then(({ data }) => setLista((data as unknown as Linha[]) ?? []));
   }, []);

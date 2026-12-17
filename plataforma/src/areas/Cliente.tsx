@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { PackageSearch, Plus, FileUp, Printer, Search } from 'lucide-react';
+import { PackageSearch, Plus, FileUp, Printer, Search, Plug } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import Shell, { Aviso } from '../components/Shell';
 import Modal from '../components/Modal';
 import DetalhePedido from '../components/DetalhePedido';
@@ -26,7 +27,7 @@ export default function Cliente() {
 
   const carregar = useCallback(() => {
     supabase.from('pedidos').select('id, codigo_rastreio, referencia_cliente, destinatario_nome, bairro, status, valor_centavos, criado_em')
-      .order('criado_em', { ascending: false }).limit(500)
+      .eq('teste', false).order('criado_em', { ascending: false }).limit(500)
       .then(({ data }) => setPedidos((data as Pedido[]) ?? []));
   }, []);
 
@@ -79,6 +80,7 @@ export default function Cliente() {
           <h1 className="text-3xl font-semibold">Pedidos</h1>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link className="btn-ghost" to="/cliente/integracao"><Plug size={16} aria-hidden /> Integração (API)</Link>
           <button className="btn-line" onClick={() => setModal('planilha')}><FileUp size={16} aria-hidden /> Importar planilha</button>
           <button className="btn-signal" onClick={() => setModal('novo')}><Plus size={16} aria-hidden /> Novo pedido</button>
         </div>
