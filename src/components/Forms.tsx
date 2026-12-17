@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { sendContact, hasContact } from '../config';
+import { sendContact, hasContact, LINKS } from '../config';
 
 const cep = (v: string) => v.replace(/\D/g, '').slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2');
 
@@ -47,20 +47,15 @@ export function QuoteForm() {
 
 export function TrackForm() {
   const [code, setCode] = useState('');
-  const [done, setDone] = useState(false);
   return (
-    <form onSubmit={e => { e.preventDefault(); setDone(true); }} className="flex flex-col gap-3">
+    <form onSubmit={e => { e.preventDefault(); const c = code.trim().replace(/\s+/g, ''); if (c) window.location.href = `${LINKS.rastreio}/${encodeURIComponent(c)}`; }} className="flex flex-col gap-3">
       <div className="flex flex-col gap-3">
         <label className="field flex-1"><span className="sr-only">Código de rastreio</span>
-          <input required placeholder="Código de rastreio" value={code} onChange={e => { setCode(e.target.value.toUpperCase()); setDone(false); }} />
+          <input required placeholder="Código de rastreio, ex.: OR634SVJPN" value={code} onChange={e => setCode(e.target.value.toUpperCase())} />
         </label>
         <button type="submit" className="btn-signal">Rastrear</button>
       </div>
-      {done && (
-        <p role="status" className="text-sm text-[#B7C2D3]">
-          O rastreio online abre junto com a nossa operação piloto. Até lá, fale com quem enviou o seu pedido.
-        </p>
-      )}
+      <p className="text-sm text-[#B7C2D3]">O código está na etiqueta do pacote e no aviso da loja.</p>
     </form>
   );
 }
@@ -68,7 +63,7 @@ export function TrackForm() {
 export function PartnerButton({ kind }: { kind: 'motorista' | 'ponto' }) {
   if (kind === 'motorista') {
     return (
-      <a className="btn-line" href="https://orkestria-plataforma.vercel.app/entrar?motorista">Quero ser motorista parceiro</a>
+      <a className="btn-line" href={LINKS.motorista}>Quero ser motorista parceiro</a>
     );
   }
   return <PartnerContact kind={kind} />;

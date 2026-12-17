@@ -37,7 +37,7 @@ export default function RastreioPublico() {
 
   return (
     <div className="min-h-screen">
-      <header className="bg-ink"><div className="mx-auto flex h-14 max-w-3xl items-center px-4"><Logo light /></div></header>
+      <header className="bg-ink"><div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4"><a href="https://www.orkestriaos.com.br" aria-label="Ir para o site"><Logo light /></a><a href="https://www.orkestriaos.com.br" className="text-sm text-[#B7C2D3] hover:text-white">orkestriaos.com.br</a></div></header>
       <main className="mx-auto max-w-3xl px-4 py-10">
         <form onSubmit={buscar} className="flex gap-2">
           <label className="flex-1"><span className="sr-only">Código de rastreio</span>

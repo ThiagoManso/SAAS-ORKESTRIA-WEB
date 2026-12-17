@@ -7,8 +7,9 @@ import { Logo, Aviso } from '../components/Shell';
 
 export default function Entrar() {
   const { sessao, perfil, carregando } = useAuth();
-  const convite = new URLSearchParams(window.location.search).has('motorista');
-  const [modo, setModo] = useState<'entrar' | 'criar'>(convite ? 'criar' : 'entrar');
+  const qs = new URLSearchParams(window.location.search);
+  const convite = qs.has('motorista');
+  const [modo, setModo] = useState<'entrar' | 'criar'>(convite || qs.has('empresa') ? 'criar' : 'entrar');
   const [tipo, setTipo] = useState<'cliente' | 'motorista'>(convite ? 'motorista' : 'cliente');
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
@@ -44,12 +45,12 @@ export default function Entrar() {
           <h1 className="text-4xl font-bold !text-white max-w-[16ch] leading-tight">Sua operação de última milha num só lugar.</h1>
           <p className="mt-4 max-w-[44ch] text-[#B7C2D3]">Clientes acompanham pedidos, motoristas recebem a rota do dia e a equipe Orkestria comanda tudo pela torre de controle.</p>
         </div>
-        <p className="text-sm text-[#8796AC]">orkestriaos.com.br</p>
+        <a href="https://www.orkestriaos.com.br" className="text-sm text-[#8796AC] hover:text-white">← Voltar para orkestriaos.com.br</a>
       </div>
 
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-md">
-          <div className="lg:hidden mb-8"><Logo /></div>
+          <div className="lg:hidden mb-8 flex items-center justify-between"><a href="https://www.orkestriaos.com.br" aria-label="Ir para o site"><Logo /></a><a href="https://www.orkestriaos.com.br" className="text-sm text-ink-soft hover:text-ink">Voltar ao site</a></div>
           <h2 className="text-3xl font-semibold">{modo === 'entrar' ? 'Entrar' : 'Criar conta'}</h2>
           <p className="mt-2 text-ink-soft">
             {modo === 'entrar' ? 'Use o e-mail e a senha da sua conta Orkestria.' : 'Escolha como você vai usar a Orkestria.'}

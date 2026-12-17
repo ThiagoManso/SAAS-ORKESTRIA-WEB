@@ -4,12 +4,12 @@ import {
   Menu, X, MapPinned, Webhook, Route, Users, Zap, CalendarClock, CalendarCheck2, PackageOpen,
   Undo2, Store, ShoppingBag, Factory, Building2, Network, Truck, BrainCircuit, Clock4, Shuffle,
   ShieldCheck, MessageCircle, Mail, Check,
-  ArrowUpRight,
+  ArrowUpRight, LogIn,
 } from 'lucide-react';
 import RouteMap from './components/RouteMap';
 import { QuoteForm, TrackForm, PartnerButton } from './components/Forms';
 import { Reveal, Marquee, Faq, CodeTabs } from './components/Blocks';
-import { CONTACT, sendContact } from './config';
+import { CONTACT, sendContact, LINKS } from './config';
 
 const WA = `https://wa.me/${CONTACT.whatsapp}`;
 
@@ -179,6 +179,7 @@ export default function App() {
           </nav>
           <div className="flex items-center gap-4">
             <a href="#rastreio" className="hidden md:inline-flex text-sm font-semibold text-ink-soft hover:text-ink">Rastrear</a>
+            <a href={LINKS.entrar} className="hidden sm:inline-flex items-center gap-1.5 text-sm font-semibold text-ink-soft hover:text-ink"><LogIn size={16} aria-hidden />Entrar</a>
             <a href="#cotacao" className="btn-signal hidden sm:inline-flex py-2 text-sm">Cotar frete</a>
             <button className="lg:hidden p-2" aria-expanded={menu} aria-controls="menu-movel" aria-label={menu ? 'Fechar menu' : 'Abrir menu'} onClick={() => setMenu(!menu)}>
               {menu ? <X /> : <Menu />}
@@ -189,6 +190,7 @@ export default function App() {
           <nav id="menu-movel" aria-label="Menu" className="lg:hidden border-t border-line bg-paper">
             <div className="wrap flex flex-col py-3">
               {[...NAV, ['Rastrear', '#rastreio']].map(([t, h]) => <a key={h} href={h} onClick={() => setMenu(false)} className="py-2.5 font-medium">{t}</a>)}
+              <a href={LINKS.entrar} className="py-2.5 font-medium">Entrar</a>
               <a href="#cotacao" onClick={() => setMenu(false)} className="btn-signal mt-2">Cotar frete</a>
             </div>
           </nav>
@@ -319,7 +321,7 @@ export default function App() {
                   <li key={t} className="flex items-start gap-2.5"><Check size={18} className="mt-0.5 shrink-0 text-route" aria-hidden />{t}</li>
                 ))}
               </ul>
-              <a href="https://orkestria-plataforma.vercel.app/desenvolvedores" className="mt-8 inline-flex items-center gap-2 font-semibold text-route underline-offset-4 hover:underline">
+              <a href={LINKS.desenvolvedores} className="mt-8 inline-flex items-center gap-2 font-semibold text-route underline-offset-4 hover:underline">
                 Ver a documentação da API <ArrowUpRight size={18} aria-hidden />
               </a>
             </Reveal>
@@ -452,7 +454,7 @@ export default function App() {
       </main>
 
       <footer className="bg-ink text-[#B7C2D3]">
-        <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr_1fr]">
           <div>
             <Logo light />
             <p className="mt-4 max-w-[34ch]">Entregas de última milha com roteirização por IA e integração via API.</p>
@@ -469,8 +471,18 @@ export default function App() {
               <li><a href="#como-funciona" className="hover:text-white">Como funciona</a></li>
               <li><a href="#api" className="hover:text-white">API</a></li>
               <li><a href="#planos" className="hover:text-white">Planos</a></li>
-              <li><a href="#rastreio" className="hover:text-white">Seja parceiro</a></li>
+              <li><a href="#rastreio" className="hover:text-white">Parcerias</a></li>
               <li><a href="#duvidas" className="hover:text-white">Dúvidas</a></li>
+            </ul>
+          </div>
+          <div>
+            <h2 className="font-display text-sm font-semibold !text-white">Acessos</h2>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              <li><a href={LINKS.entrar} className="hover:text-white">Entrar na plataforma</a></li>
+              <li><a href={LINKS.criarEmpresa} className="hover:text-white">Criar conta de empresa</a></li>
+              <li><a href={LINKS.motorista} className="hover:text-white">Seja motorista parceiro</a></li>
+              <li><a href={LINKS.rastreio} className="hover:text-white">Rastrear encomenda</a></li>
+              <li><a href={LINKS.desenvolvedores} className="hover:text-white">Desenvolvedores (API)</a></li>
             </ul>
           </div>
           <div>

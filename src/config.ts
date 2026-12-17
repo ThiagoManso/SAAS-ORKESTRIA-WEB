@@ -5,6 +5,16 @@ export const CONTACT = {
   email: 'thiago.manso@orkestriaos.com.br',
 };
 
+// Plataforma (cliente, motorista, torre, rastreio e API)
+export const PLATAFORMA = 'https://orkestria-plataforma.vercel.app';
+export const LINKS = {
+  entrar: `${PLATAFORMA}/entrar`,
+  criarEmpresa: `${PLATAFORMA}/entrar?empresa`,
+  motorista: `${PLATAFORMA}/entrar?motorista`,
+  rastreio: `${PLATAFORMA}/r`,
+  desenvolvedores: `${PLATAFORMA}/desenvolvedores`,
+};
+
 export function hasContact() {
   return Boolean(CONTACT.whatsapp || CONTACT.email);
 }

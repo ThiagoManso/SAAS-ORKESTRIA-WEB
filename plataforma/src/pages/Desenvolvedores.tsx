@@ -39,7 +39,7 @@ export default function Desenvolvedores() {
     <div className="min-h-screen bg-white">
       <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-          <a href="/"><Logo /></a>
+          <a href="https://www.orkestriaos.com.br" aria-label="Ir para o site"><Logo /></a>
           <a href="/entrar" className="btn-line text-sm">Entrar no painel</a>
         </div>
       </header>
