@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Users, Building2, Truck, Package, Tags } from 'lucide-react';
+import { Users, Building2, Truck, Package, Tags, Route } from 'lucide-react';
 import TorrePedidos from './torre/TorrePedidos';
 import TorrePrecos from './torre/TorrePrecos';
 import TorreMotoristas from './torre/TorreMotoristas';
+import TorreRotas from './torre/TorreRotas';
 import Shell, { Aviso } from '../components/Shell';
 import { useAuth } from '../lib/auth';
 import { supabase, Perfil, Papel, soDigitos } from '../lib/supabase';
@@ -13,8 +14,8 @@ const PAPEIS: [Papel, string][] = [['cliente', 'Cliente'], ['motorista', 'Motori
 const fmtCnpj = (c: string) => c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
 
 export default function Torre() {
-  const [aba, setAba] = useState<'pedidos' | 'usuarios' | 'empresas' | 'motoristas' | 'precos'>('pedidos');
-  const abas = [['pedidos', 'Pedidos', Package], ['usuarios', 'Usuários', Users], ['empresas', 'Empresas', Building2], ['motoristas', 'Motoristas', Truck], ['precos', 'Preços', Tags]] as const;
+  const [aba, setAba] = useState<'pedidos' | 'rotas' | 'usuarios' | 'empresas' | 'motoristas' | 'precos'>('pedidos');
+  const abas = [['pedidos', 'Pedidos', Package], ['rotas', 'Rotas', Route], ['usuarios', 'Usuários', Users], ['empresas', 'Empresas', Building2], ['motoristas', 'Motoristas', Truck], ['precos', 'Preços', Tags]] as const;
   return (
     <Shell>
       <h1 className="text-3xl font-semibold">Torre de controle</h1>
@@ -28,6 +29,7 @@ export default function Torre() {
       </div>
       <div className="mt-6">
         {aba === 'pedidos' && <TorrePedidos />}
+        {aba === 'rotas' && <TorreRotas />}
         {aba === 'precos' && <TorrePrecos />}
         {aba === 'usuarios' && <Usuarios />}
         {aba === 'empresas' && <Empresas />}
