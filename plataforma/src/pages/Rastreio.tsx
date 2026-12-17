@@ -8,6 +8,7 @@ import { Logo } from '../components/Shell';
 type Rastreio = {
   codigo: string; status: string; servico: string; loja: string; bairro: string | null; cidade: string;
   entregue_em: string | null; previsao: string | null; recebedor: string | null;
+  balcao?: { nome: string; endereco: string; bairro: string | null; horario: { semana?: [string, string] | null; sabado?: [string, string] | null; domingo?: [string, string] | null } } | null;
   eventos: { status: string; em: string }[];
 };
 
@@ -59,7 +60,15 @@ export default function RastreioPublico() {
             <p className="text-sm text-ink-soft">Pedido de {r.loja}</p>
             <h1 className="mt-1 font-mono text-3xl font-bold">{r.codigo}</h1>
             <p className="mt-2 text-lg font-semibold">{STATUS[r.status]?.t ?? r.status}{r.entregue_em ? ` em ${quando(r.entregue_em)}` : ''}{r.recebedor ? ` · recebido por ${r.recebedor}` : ''}</p>
-            {r.previsao && !r.entregue_em && <p className="text-ink-soft">Previsão de chegada: {quando(r.previsao)}</p>}
+            {r.previsao && !r.entregue_em && r.status !== 'ocorrencia' && <p className="text-ink-soft">Previsão de chegada: {quando(r.previsao)}</p>}
+            {r.balcao && (
+              <div className="mt-4 rounded-xl border-2 border-route bg-route/5 p-4">
+                <p className="font-semibold">Retire seu pacote em {r.balcao.nome}</p>
+                <p className="text-sm">{r.balcao.endereco}{r.balcao.bairro ? ` · ${r.balcao.bairro}` : ''}</p>
+                <p className="mt-1 text-sm text-ink-soft">Seg a sex {r.balcao.horario.semana ? r.balcao.horario.semana.join(' às ') : 'fechado'} · Sáb {r.balcao.horario.sabado ? r.balcao.horario.sabado.join(' às ') : 'fechado'} · Dom {r.balcao.horario.domingo ? r.balcao.horario.domingo.join(' às ') : 'fechado'}</p>
+                <p className="mt-1 text-sm text-ink-soft">Leve um documento e o código {r.codigo}.</p>
+              </div>
+            )}
 
             <ol className="mt-8 grid grid-cols-4 gap-2">
               {ETAPAS.map((e, i) => (

@@ -53,10 +53,17 @@ export default function MapaRotas({ rotas, pendentes, clientes, destaque, modoMa
             .bindTooltip(`Coleta · ${p.endereco}`).addTo(g);
         } else {
           n += 1;
-          L.marker([p.lat, p.lng], { icon: marcador(`<div style="opacity:${op};width:24px;height:24px;border-radius:50%;background:${cor};color:#fff;font:700 11px/24px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px #0005">${n}</div>`, 24) })
+          const fundo = p.resultado === 'entregue' ? '#17A398' : p.resultado === 'ocorrencia' ? '#E4572E' : cor;
+          L.marker([p.lat, p.lng], { icon: marcador(`<div style="opacity:${op};width:24px;height:24px;border-radius:50%;background:${fundo};color:#fff;font:700 11px/24px system-ui;text-align:center;border:2px solid #fff;box-shadow:0 1px 3px #0005">${n}</div>`, 24) })
             .bindTooltip(`${n}. ${p.destinatario_nome} · ${new Date(p.hora_prevista).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}<br>${p.endereco}`).addTo(g);
         }
       }
+    }
+    for (const r of rotas) {
+      if (r.posicao_lat == null || r.posicao_lng == null || r.status === 'concluida') continue;
+      const cor = CORES[r.cor % CORES.length];
+      L.marker([r.posicao_lat, r.posicao_lng], { icon: marcador(`<div style="width:30px;height:30px;border-radius:50%;background:#0F1B2D;border:3px solid ${cor};color:#fff;font:700 15px/24px system-ui;text-align:center;box-shadow:0 2px 6px #0007">&#x2794;</div>`, 30), zIndexOffset: 1000 })
+        .bindTooltip(`Motorista agora · ${new Date(r.posicao_em!).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}`).addTo(g);
     }
     for (const p of pendentes) {
       if (p.lat == null || p.lng == null) continue;

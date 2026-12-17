@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Clock, Ban, Camera, FileCheck2, AlertTriangle, Loader2, Pencil } from 'lucide-react';
 import Shell, { Aviso } from '../components/Shell';
 import InstalarApp from '../components/InstalarApp';
+import RotasMotorista from './motorista/Rotas';
 import { useAuth } from '../lib/auth';
 import { supabase, soDigitos } from '../lib/supabase';
 import { DOCUMENTOS, TERMOS_VERSAO, VEICULO, cpfValido, enviarDocumento, formatarCpf, type Documento, type TipoDoc } from '../lib/motoristas';
@@ -35,7 +36,7 @@ export default function Motorista() {
     <Shell>
       <div className="mx-auto max-w-xl">
         <InstalarApp />
-        {emEdicao ? <Cadastro cad={cad} docs={docs} recarregar={carregar} /> : <Situacao cad={cad!} docs={docs} />}
+        {emEdicao ? <Cadastro cad={cad} docs={docs} recarregar={carregar} /> : cad!.situacao === 'aprovado' ? <RotasMotorista /> : <Situacao cad={cad!} docs={docs} />}
       </div>
     </Shell>
   );

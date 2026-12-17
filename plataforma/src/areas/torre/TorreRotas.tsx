@@ -31,6 +31,9 @@ export default function TorreRotas() {
   // Recarrega enquanto há endereços sendo localizados
   const localizando = (dados?.pedidos.filter(p => p.geo_status === 'pendente').length ?? 0) + (dados?.clientes.filter(c => c.geo_status === 'pendente').length ?? 0);
   useEffect(() => { if (!localizando) return; const t = setInterval(carregar, 8000); return () => clearInterval(t); }, [localizando, carregar]);
+  // Acompanhamento: com rota em andamento, a tela se atualiza a cada 30 s
+  const andando = (dados?.rotas ?? []).some(r => r.status === 'aceita' || r.status === 'em_andamento');
+  useEffect(() => { if (!andando) return; const t = setInterval(carregar, 30000); return () => clearInterval(t); }, [andando, carregar]);
 
   const rotas = dados?.rotas ?? [];
   const rascunho = rotas.filter(r => !r.liberada_em);
@@ -235,6 +238,15 @@ function CartaoRota({ r, nome, aberta, alternar, outras, mover, recolher, ocupad
             <span className="text-sm text-ink-soft">{VEICULO[r.veiculo_tipo]}</span>
             {r.liberada_em ? <span className="chip bg-emerald-100 text-emerald-900">{r.status === 'planejada' ? 'Liberada' : r.status === 'aceita' ? 'Aceita' : r.status === 'em_andamento' ? 'Em andamento' : 'Concluída'}</span> : <span className="chip bg-paper">Rascunho</span>}
           </span>
+          {r.liberada_em && r.status !== 'planejada' && (() => {
+            const ent = r.paradas.filter(p => p.tipo === 'entrega'), ok = ent.filter(p => p.resultado === 'entregue').length, oc = ent.filter(p => p.resultado === 'ocorrencia').length;
+            return (
+              <span className="mt-2 block">
+                <span className="flex h-2 overflow-hidden rounded-full bg-line"><span className="bg-emerald-500" style={{ width: `${ent.length ? ok / ent.length * 100 : 0}%` }} /><span className="bg-orange-500" style={{ width: `${ent.length ? oc / ent.length * 100 : 0}%` }} /></span>
+                <span className="mt-1 block text-sm"><strong>{ok}</strong> entregues · <strong>{oc}</strong> ocorrências · {ent.length - ok - oc} a fazer{r.posicao_em ? ` · posição às ${hm(r.posicao_em)}` : ''}</span>
+              </span>
+            );
+          })()}
           <span className="mt-1 block text-sm text-ink-soft">
             {r.entregas} entregas · {Number(r.peso_kg).toLocaleString('pt-BR')} kg · {Number(r.km_previsto).toLocaleString('pt-BR')} km · {r.paradas[0] && hm(r.hora_saida)}–{fim && hm(fim)} · repasse {reais(r.repasse_previsto_centavos)}
           </span>
@@ -245,10 +257,11 @@ function CartaoRota({ r, nome, aberta, alternar, outras, mover, recolher, ocupad
           <ol className="max-h-80 overflow-y-auto text-sm">
             {r.paradas.map(p => (
               <li key={p.id} className="flex items-start gap-2 border-b border-line/60 px-3 py-2 last:border-0">
-                <span className="w-11 shrink-0 font-mono text-xs leading-5 text-ink-soft">{hm(p.hora_prevista)}</span>
+                <span className="w-11 shrink-0 font-mono text-xs leading-5 text-ink-soft" title={p.hora_real ? `Previsto ${hm(p.hora_prevista)}` : undefined}>{hm(p.hora_real ?? p.hora_prevista)}</span>
                 {p.tipo === 'coleta'
                   ? <span className="flex-1"><strong>Coleta</strong><span className="block text-ink-soft">{p.endereco}</span></span>
-                  : <span className="flex-1"><strong>{++n}. {p.destinatario_nome}</strong><span className="block text-ink-soft">{p.endereco}</span></span>}
+                  : <span className="flex-1"><strong>{++n}. {p.destinatario_nome}</strong><span className="block text-ink-soft">{p.endereco}</span>
+                      {p.resultado !== 'pendente' && <span className={`block text-xs font-semibold ${p.resultado === 'entregue' ? 'text-emerald-700' : 'text-orange-700'}`}>{p.resultado === 'entregue' ? 'Entregue' : `Ocorrência${p.observacao_parada ? `: ${p.observacao_parada}` : ''}`}</span>}</span>}
                 {p.tipo === 'entrega' && !r.liberada_em && outras.length > 0 && (
                   <select className="input !w-28 !py-1 text-xs" value="" disabled={ocupado} onChange={e => e.target.value && mover(p.pedido_id!, e.target.value)} aria-label="Mover para outra rota">
                     <option value="">Mover…</option>
