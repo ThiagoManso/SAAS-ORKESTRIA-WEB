@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth, destinoDoPapel } from './lib/auth';
 import Entrar from './pages/Entrar';
+import RastreioPublico from './pages/Rastreio';
 import Cliente from './areas/Cliente';
 import Motorista from './areas/Motorista';
 import Torre from './areas/Torre';
@@ -29,6 +30,8 @@ createRoot(document.getElementById('root')!).render(
         <Routes>
           <Route path="/" element={<Inicio />} />
           <Route path="/entrar" element={<Entrar />} />
+          <Route path="/r" element={<RastreioPublico />} />
+          <Route path="/r/:codigo" element={<RastreioPublico />} />
           <Route path="/cliente" element={<Protegida papeis={['cliente']}><Cliente /></Protegida>} />
           <Route path="/motorista" element={<Protegida papeis={['motorista']}><Motorista /></Protegida>} />
           <Route path="/torre" element={<Protegida papeis={['operacao', 'admin']}><Torre /></Protegida>} />

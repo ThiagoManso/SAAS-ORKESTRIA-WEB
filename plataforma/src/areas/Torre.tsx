@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Users, Building2, Truck } from 'lucide-react';
+import { Users, Building2, Truck, Package, Tags } from 'lucide-react';
+import TorrePedidos from './torre/TorrePedidos';
+import TorrePrecos from './torre/TorrePrecos';
 import Shell, { Aviso } from '../components/Shell';
 import { useAuth } from '../lib/auth';
 import { supabase, Perfil, Papel, soDigitos } from '../lib/supabase';
@@ -11,12 +13,12 @@ const PAPEIS: [Papel, string][] = [['cliente', 'Cliente'], ['motorista', 'Motori
 const fmtCnpj = (c: string) => c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
 
 export default function Torre() {
-  const [aba, setAba] = useState<'usuarios' | 'empresas' | 'motoristas'>('usuarios');
-  const abas = [['usuarios', 'Usuários', Users], ['empresas', 'Empresas', Building2], ['motoristas', 'Motoristas', Truck]] as const;
+  const [aba, setAba] = useState<'pedidos' | 'usuarios' | 'empresas' | 'motoristas' | 'precos'>('pedidos');
+  const abas = [['pedidos', 'Pedidos', Package], ['usuarios', 'Usuários', Users], ['empresas', 'Empresas', Building2], ['motoristas', 'Motoristas', Truck], ['precos', 'Preços', Tags]] as const;
   return (
     <Shell>
       <h1 className="text-3xl font-semibold">Torre de controle</h1>
-      <div role="tablist" aria-label="Seções" className="mt-6 flex gap-1 border-b border-line">
+      <div role="tablist" aria-label="Seções" className="mt-6 flex gap-1 overflow-x-auto border-b border-line">
         {abas.map(([k, t, Icon]) => (
           <button key={k} role="tab" aria-selected={aba === k} onClick={() => setAba(k)}
             className={`-mb-px flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-semibold ${aba === k ? 'border-route text-ink' : 'border-transparent text-ink-soft hover:text-ink'}`}>
@@ -25,6 +27,8 @@ export default function Torre() {
         ))}
       </div>
       <div className="mt-6">
+        {aba === 'pedidos' && <TorrePedidos />}
+        {aba === 'precos' && <TorrePrecos />}
         {aba === 'usuarios' && <Usuarios />}
         {aba === 'empresas' && <Empresas />}
         {aba === 'motoristas' && <Motoristas />}
