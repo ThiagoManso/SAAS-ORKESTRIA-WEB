@@ -105,7 +105,7 @@ export default function Integracao() {
 
         <div className="mt-4 flex flex-wrap items-end gap-3">
           <label className="flex-1 min-w-48"><span className="field">Nome da chave</span>
-            <input className="input" value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex.: Loja virtual" /></label>
+            <input className="input w-full" value={nome} onChange={e => setNome(e.target.value)} placeholder="Ex.: Loja virtual" /></label>
           <label><span className="field">Ambiente</span>
             <select className="input" value={ambiente} onChange={e => setAmbiente(e.target.value)}>
               <option value="teste">Teste</option><option value="producao">Produção</option>
@@ -138,7 +138,7 @@ export default function Integracao() {
         <p className="mt-1 text-sm text-ink-soft">Informe o endereço do seu sistema. A cada mudança de status (criado, coletado, em rota, entregue, ocorrência, cancelado) enviamos um aviso para ele.</p>
         <div className="mt-4 flex flex-wrap items-end gap-3">
           <label className="flex-1 min-w-64"><span className="field">URL do webhook</span>
-            <input className="input" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://sualoja.com.br/orkestria/webhook" /></label>
+            <input className="input w-full" value={url} onChange={e => setUrl(e.target.value)} placeholder="https://sualoja.com.br/orkestria/webhook" /></label>
           <button className="btn-signal" disabled={ocupado} onClick={salvarWebhook}>Salvar</button>
           <button className="btn-line" onClick={testar}>Enviar teste</button>
         </div>
