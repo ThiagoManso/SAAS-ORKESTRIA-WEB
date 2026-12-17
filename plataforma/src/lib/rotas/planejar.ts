@@ -3,7 +3,7 @@ import { otimizar, matrizReta, CAPACIDADE, type Matriz, type Pedido, type Veicul
 
 export type PedidoR = { id: string; codigo_rastreio: string; cliente_id: string; destinatario_nome: string; logradouro: string; numero: string; bairro: string | null; cep: string; status: string; geo_status: string; lat: number | null; lng: number | null; peso_kg: number; volumes: number };
 export type ClienteR = { id: string; nome: string; endereco: string; cep: string; geo_status: string; lat: number | null; lng: number | null };
-export type MotoristaR = { id: string; nome: string; telefone: string; veiculo_tipo: 'moto' | 'carro' | 'utilitario'; placa: string | null; base_geo_status: string; lat: number | null; lng: number | null; com_rota_liberada: boolean };
+export type MotoristaR = { id: string; nome: string; telefone: string; veiculo_tipo: string; placa: string | null; base_geo_status: string; lat: number | null; lng: number | null; com_rota_liberada: boolean };
 export type ParadaR = { id: string; ordem: number; tipo: 'coleta' | 'entrega'; pedido_id: string | null; cliente_id: string; hora_prevista: string; saida_prevista: string; distancia_m: number; resultado: string; hora_real: string | null; observacao_parada: string | null; codigo_rastreio: string | null; destinatario_nome: string | null; endereco: string; lat: number; lng: number; peso_kg: number | null };
 export type RotaR = { id: string; motorista_id: string; status: string; liberada_em: string | null; cor: number; hora_saida: string; veiculo_tipo: string; km_previsto: number; duracao_prevista_min: number; peso_kg: number; volumes: number; entregas: number; repasse_previsto_centavos: number; geometria: [number, number][] | null; aceita_em: string | null; iniciada_em: string | null; concluida_em: string | null; posicao_em: string | null; posicao_lat: number | null; posicao_lng: number | null; paradas: ParadaR[] };
 export type Dados = { pedidos: PedidoR[]; clientes: ClienteR[]; motoristas: MotoristaR[]; rotas: RotaR[] };
@@ -126,5 +126,9 @@ export async function planejar(o: {
   return { rotas: salvar, semRota, fonte };
 }
 
-export const capacidadePadrao = (tipo: string) => CAPACIDADE[(tipo as keyof typeof CAPACIDADE)] ?? CAPACIDADE.carro;
+export type Diaria = { veiculo_tipo: string; nome: string; fator: number; capacidade_kg: number; capacidade_volumes: number };
+export const capacidadePadrao = (tipo: string, diarias?: Diaria[]) => {
+  const d = diarias?.find(x => x.veiculo_tipo === tipo);
+  return d ? { kg: Number(d.capacidade_kg), volumes: d.capacidade_volumes } : (CAPACIDADE[tipo] ?? CAPACIDADE.carro);
+};
 export const CORES = ['#2D9CFF', '#7B5CFF', '#E4572E', '#17A398', '#D4A017', '#C2185B', '#3D5A80', '#6A994E', '#8D6E63', '#00897B'];

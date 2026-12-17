@@ -26,6 +26,7 @@ export type NovoPedido = {
   observacao?: string;
   peso_kg: number;
   volumes: number;
+  valor_nota?: number | null; // em reais; usado no ad valorem e no GRIS
 };
 
 const limpo = (v?: string) => (v && v.trim() ? v.trim() : null);
@@ -44,6 +45,7 @@ export async function criarPedidos(clienteId: string, lista: NovoPedido[]) {
     complemento: limpo(p.complemento),
     bairro: limpo(p.bairro),
     observacao: limpo(p.observacao),
+    valor_nota_centavos: p.valor_nota && p.valor_nota > 0 ? Math.round(p.valor_nota * 100) : null,
   }));
   const { data, error } = await supabase.from('pedidos').insert(linhas).select('id, codigo_rastreio');
   if (error || !data) throw new Error(traduzirErro(error?.message));

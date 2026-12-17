@@ -6,10 +6,10 @@ import { buscarCep, cepCoberto, formatarCep } from '../../lib/cep';
 import { criarPedidos, dadosEtiquetas, NovoPedido } from '../../lib/pedidos';
 import { gerarEtiquetas } from '../../lib/etiquetas';
 
-const COLUNAS = ['referencia', 'destinatario', 'telefone', 'email', 'cep', 'rua', 'numero', 'complemento', 'bairro', 'peso_kg', 'volumes'];
+const COLUNAS = ['referencia', 'destinatario', 'telefone', 'email', 'cep', 'rua', 'numero', 'complemento', 'bairro', 'peso_kg', 'volumes', 'valor_nota'];
 const EXEMPLO = [
-  'NF-1001;Ana Souza;11988887777;ana@email.com;04538133;Av. Brigadeiro Faria Lima;3477;Sala 10;Itaim Bibi;1,5;1',
-  'NF-1002;Bruno Lima;11977776666;;01310100;;1578;;;4;2',
+  'NF-1001;Ana Souza;11988887777;ana@email.com;04538133;Av. Brigadeiro Faria Lima;3477;Sala 10;Itaim Bibi;1,5;1;350,00',
+  'NF-1002;Bruno Lima;11977776666;;01310100;;1578;;;4;2;',
 ];
 
 type Linha = NovoPedido & { linha: number; erros: string[] };
@@ -81,7 +81,8 @@ export default function ImportarPlanilha({ clienteId, aoCriar }: { clienteId: st
         referencia_cliente: col(row, 'referencia'), destinatario_nome: col(row, 'destinatario'),
         destinatario_telefone: col(row, 'telefone'), destinatario_email: col(row, 'email'),
         cep, logradouro: rua, numero: col(row, 'numero'), complemento: col(row, 'complemento'), bairro,
-        peso_kg: peso, volumes: Number(col(row, 'volumes')) || 1, erros: [],
+        peso_kg: peso, volumes: Number(col(row, 'volumes')) || 1,
+        valor_nota: Number(col(row, 'valor_nota').replace(/\./g, '').replace(',', '.')) || null, erros: [],
       };
       if (!l.destinatario_nome) l.erros.push('sem destinatário');
       if (cep.length !== 8) l.erros.push('CEP inválido');

@@ -64,7 +64,7 @@ export default function Desenvolvedores() {
             </ol>
             <p className="mt-4 text-ink-soft">Endereço base:</p>
             <Codigo>{BASE}</Codigo>
-            <p className="mt-4 text-ink-soft">Área atendida hoje: CEPs da capital de São Paulo, serviço de entrega no dia seguinte à coleta.</p>
+            <p className="mt-4 text-ink-soft">Área atendida hoje: CEPs da capital de São Paulo, com entrega em 1 ou 2 dias úteis após a coleta, conforme a região do CEP.</p>
           </section>
 
           <section id="autenticacao" className="scroll-mt-20 border-t border-line py-8">
@@ -73,16 +73,17 @@ export default function Desenvolvedores() {
             <Codigo>{`curl ${BASE}/cotacoes \\
   -H "Authorization: Bearer ork_test_SUA_CHAVE" \\
   -H "Content-Type: application/json" \\
-  -d '{"cep": "04538-133", "peso_kg": 3}'`}</Codigo>
+  -d '{"cep": "04538-133", "peso_kg": 3, "valor_nota": 350}'`}</Codigo>
           </section>
 
           <section id="rotas" className="scroll-mt-20">
             <h2 className="border-t border-line pt-8 text-2xl font-semibold">Rotas</h2>
 
             <Rota metodo="POST" caminho="/cotacoes">
-              <p>Preço e prazo para um CEP e peso, sem criar pedido.</p>
+              <p>Preço e prazo para um CEP e peso, sem criar pedido. Com <strong>valor_nota</strong> (em reais), o preço inclui ad valorem (0,8%) e GRIS (0,2%) sobre a nota. Acima de 30 kg, soma-se um valor por kg adicional.</p>
               <Codigo>{`// resposta
-{ "atendido": true, "valor_centavos": 1590, "prazo": "dia seguinte à coleta", "servico": "dia_seguinte" }
+{ "atendido": true, "valor_centavos": 1180, "frete_centavos": 830, "ad_valorem_centavos": 280, "gris_centavos": 70,
+  "icms_centavos": 0, "regiao": "Região A", "prazo_dias": 1, "prazo": "1 dia útil após a coleta" }
 
 // fora da área
 { "atendido": false, "motivo": "CEP fora da área de cobertura" }`}</Codigo>
@@ -92,6 +93,7 @@ export default function Desenvolvedores() {
               <p>Cria um pedido. Rua e bairro são opcionais: se faltarem, buscamos pelo CEP. Cada item de <strong>volumes</strong> é uma caixa e ganha sua própria etiqueta. Use <strong>referencia</strong> com o número do seu pedido ou nota: ela não se repete, o que evita pedidos em dobro.</p>
               <Codigo>{`{
   "referencia": "NF-1001",
+  "valor_nota": 350.00,
   "destinatario": { "nome": "Ana Souza", "telefone": "11988887777", "email": "ana@email.com" },
   "endereco": { "cep": "04538133", "numero": "3477", "complemento": "Sala 10" },
   "volumes": [ { "peso_kg": 1.2 }, { "peso_kg": 2, "altura_cm": 20, "largura_cm": 30, "comprimento_cm": 40 } ],
@@ -102,7 +104,9 @@ export default function Desenvolvedores() {
   "id": "479580ae-…",
   "codigo_rastreio": "OR634SVJPN",
   "status": "criado",
-  "valor_centavos": 1590,
+  "valor_centavos": 1180,
+  "preco": { "frete_centavos": 830, "ad_valorem_centavos": 280, "gris_centavos": 70, "icms_centavos": 0, "valor_nota_centavos": 35000 },
+  "regiao": "Região A", "prazo_dias": 1,
   "volumes": [ { "codigo_barras": "OR634SVJPN-01", "peso_kg": 1.2 }, … ],
   "rastreio_url": "https://orkestria-plataforma.vercel.app/r/OR634SVJPN",
   "etiqueta_url": "${BASE}/pedidos/479580ae-…/etiqueta",

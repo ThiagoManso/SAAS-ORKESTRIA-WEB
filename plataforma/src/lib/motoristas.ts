@@ -10,7 +10,26 @@ export const DOCUMENTOS = [
 ] as const;
 export type TipoDoc = (typeof DOCUMENTOS)[number]['tipo'];
 
-export const VEICULO: Record<string, string> = { moto: 'Moto', carro: 'Carro', utilitario: 'Utilitário' };
+export const VEICULOS = [
+  { id: 'moto', nome: 'Moto', cnh: 'A' },
+  { id: 'carro', nome: 'Carro de passeio', cnh: 'B' },
+  { id: 'utilitario', nome: 'Fiorino / utilitário leve', cnh: 'B' },
+  { id: 'van', nome: 'IVECO Daily / van', cnh: 'B' },
+  { id: 'vuc', nome: 'VUC', cnh: 'C' },
+  { id: 'tres_quartos', nome: 'Caminhão 3/4', cnh: 'C' },
+  { id: 'toco', nome: 'Toco', cnh: 'C' },
+  { id: 'truck', nome: 'Truck', cnh: 'C' },
+  { id: 'carreta', nome: 'Carreta', cnh: 'E' },
+] as const;
+export const VEICULO: Record<string, string> = Object.fromEntries(VEICULOS.map(v => [v.id, v.nome]));
+
+// A CNH permite o veículo? Moto pede A; B, C, D e E valem para as categorias abaixo delas (E vale para tudo de B a E).
+export function cnhPermite(categoria: string, veiculo: string) {
+  const exige = VEICULOS.find(v => v.id === veiculo)?.cnh ?? 'B';
+  if (exige === 'A') return categoria.includes('A');
+  const ordem = 'BCDE', maior = Math.max(...[...categoria].map(c => ordem.indexOf(c)));
+  return maior >= ordem.indexOf(exige);
+}
 
 export const SITUACAO: Record<string, { rotulo: string; cor: string }> = {
   pendente: { rotulo: 'Em análise', cor: 'bg-amber-100 text-amber-900' },

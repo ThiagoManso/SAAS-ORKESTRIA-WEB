@@ -6,9 +6,10 @@ import { buscarCep, cepCoberto, formatarCep } from '../../lib/cep';
 import { criarPedidos, dadosEtiquetas } from '../../lib/pedidos';
 import { gerarEtiquetas } from '../../lib/etiquetas';
 
-const VAZIO = { referencia_cliente: '', destinatario_nome: '', destinatario_telefone: '', destinatario_email: '', cep: '', logradouro: '', numero: '', complemento: '', bairro: '', observacao: '', peso_kg: '', volumes: '1' };
+const VAZIO = { referencia_cliente: '', destinatario_nome: '', destinatario_telefone: '', destinatario_email: '', cep: '', logradouro: '', numero: '', complemento: '', bairro: '', observacao: '', peso_kg: '', volumes: '1', valor_nota: '' };
 
-type Cotacao = { atendido: boolean; valor_centavos?: number; motivo?: string; prazo?: string };
+type Cotacao = { atendido: boolean; valor_centavos?: number; frete_centavos?: number; ad_valorem_centavos?: number; gris_centavos?: number; motivo?: string; prazo?: string; regiao?: string };
+const numero = (v: string) => Number(v.replace(/\./g, '').replace(',', '.'));
 
 export default function NovoPedidoForm({ clienteId, aoCriar }: { clienteId: string; aoCriar: () => void }) {
   const [f, setF] = useState(VAZIO);
@@ -38,11 +39,12 @@ export default function NovoPedidoForm({ clienteId, aoCriar }: { clienteId: stri
     const peso = Number(f.peso_kg.replace(',', '.'));
     if (d.length !== 8 || !(peso > 0)) { setCot(null); return; }
     const t = setTimeout(async () => {
-      const { data } = await supabase.rpc('cotar', { p_cep: d, p_peso_kg: peso });
+      const nota = numero(f.valor_nota);
+      const { data } = await supabase.rpc('cotar', { p_cep: d, p_peso_kg: peso, p_valor_nota: nota > 0 ? nota : null });
       setCot(data as Cotacao);
     }, 350);
     return () => clearTimeout(t);
-  }, [f.cep, f.peso_kg]);
+  }, [f.cep, f.peso_kg, f.valor_nota]);
 
   const salvar = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -52,7 +54,7 @@ export default function NovoPedidoForm({ clienteId, aoCriar }: { clienteId: stri
     if (!(peso > 0)) return setErro('Informe o peso total em kg.');
     setSalvando(true);
     try {
-      const [p] = await criarPedidos(clienteId, [{ ...f, peso_kg: peso, volumes: Number(f.volumes) || 1 }]);
+      const [p] = await criarPedidos(clienteId, [{ ...f, peso_kg: peso, volumes: Number(f.volumes) || 1, valor_nota: numero(f.valor_nota) || null }]);
       setCriado(p);
       aoCriar();
     } catch (err) {
@@ -100,10 +102,15 @@ export default function NovoPedidoForm({ clienteId, aoCriar }: { clienteId: stri
       <p className="sm:col-span-6 mt-2 text-sm font-semibold text-ink-soft">Carga</p>
       <label className="field sm:col-span-2">Peso total (kg)<input required inputMode="decimal" value={f.peso_kg} onChange={set('peso_kg')} placeholder="Ex.: 2,5" /></label>
       <label className="field sm:col-span-2">Volumes<input required type="number" min={1} max={50} value={f.volumes} onChange={set('volumes')} /></label>
-      <div className="sm:col-span-2 flex flex-col justify-end">
+      <label className="field sm:col-span-2">Valor da nota (R$)<input inputMode="decimal" value={f.valor_nota} onChange={set('valor_nota')} placeholder="Ex.: 350,00" /></label>
+      <div className="sm:col-span-6 flex flex-col justify-end">
         <div className={`rounded-lg border px-3 py-2.5 ${cot?.atendido ? 'border-emerald-300 bg-emerald-50' : cot ? 'border-red-300 bg-red-50' : 'border-line bg-paper'}`} aria-live="polite">
           {!cot && <span className="text-sm text-ink-soft">Frete aparece aqui</span>}
-          {cot?.atendido && <><span className="block text-xs text-ink-soft">Frete · {cot.prazo}</span><span className="font-display text-lg font-semibold">{reais(cot.valor_centavos)}</span></>}
+          {cot?.atendido && <>
+            <span className="block text-xs text-ink-soft">{cot.regiao} · {cot.prazo}</span>
+            <span className="font-display text-lg font-semibold">{reais(cot.valor_centavos)}</span>
+            <span className="block text-xs text-ink-soft">Frete {reais(cot.frete_centavos)}{cot.ad_valorem_centavos || cot.gris_centavos ? ` + ad valorem ${reais(cot.ad_valorem_centavos)} + GRIS ${reais(cot.gris_centavos)}` : ' · ad valorem e GRIS entram com o valor da nota'}</span>
+          </>}
           {cot && !cot.atendido && <span className="text-sm text-red-900">{cot.motivo}</span>}
         </div>
       </div>

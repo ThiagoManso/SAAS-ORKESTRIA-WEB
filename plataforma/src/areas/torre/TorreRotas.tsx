@@ -4,7 +4,7 @@ import MapaRotas from '../../components/MapaRotas';
 import { Aviso } from '../../components/Shell';
 import { supabase, reais } from '../../lib/supabase';
 import { VEICULO } from '../../lib/motoristas';
-import { CORES, capacidadePadrao, planejar, type Dados, type Escolha, type RotaR, type PedidoR } from '../../lib/rotas/planejar';
+import { CORES, capacidadePadrao, planejar, type Dados, type Diaria, type Escolha, type RotaR, type PedidoR } from '../../lib/rotas/planejar';
 
 const amanha = () => { const d = new Date(Date.now() - 3 * 3600e3 + 86400e3); return d.toISOString().slice(0, 10); };
 const hm = (s: string) => new Date(s).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
@@ -20,6 +20,8 @@ export default function TorreRotas() {
   const [semRota, setSemRota] = useState<{ pedido: string; motivo: string }[]>([]);
   const [aberta, setAberta] = useState<string | null>(null);
   const [marcar, setMarcar] = useState<Marcar>(null);
+  const [diarias, setDiarias] = useState<Diaria[]>([]);
+  useEffect(() => { supabase.from('diarias_veiculo').select('veiculo_tipo, nome, fator, capacidade_kg, capacidade_volumes').then(({ data }) => setDiarias((data as Diaria[]) ?? [])); }, []);
 
   const carregar = useCallback(async () => {
     const { data: d, error } = await supabase.rpc('dados_roteirizacao', { p_data: data });
@@ -49,7 +51,7 @@ export default function TorreRotas() {
 
   const alternar = (id: string, tipo: string) => setEscolhas(prev => {
     const n = { ...prev };
-    if (n[id]) delete n[id]; else { const c = capacidadePadrao(tipo); n[id] = { motoristaId: id, capacidadeKg: c.kg, capacidadeVolumes: c.volumes }; }
+    if (n[id]) delete n[id]; else { const c = capacidadePadrao(tipo, diarias); n[id] = { motoristaId: id, capacidadeKg: c.kg, capacidadeVolumes: c.volumes }; }
     return n;
   });
 
@@ -82,7 +84,7 @@ export default function TorreRotas() {
     rascunho.forEach(r => r.paradas.forEach(p => p.pedido_id && fixos.set(p.pedido_id, r.motorista_id)));
     fixos.set(pedidoId, destino);
     const motoristas = [...new Set([...rascunho.map(r => r.motorista_id), destino])];
-    const esc = motoristas.map(id => escolhas[id] ?? (() => { const c = capacidadePadrao(dados.motoristas.find(m => m.id === id)!.veiculo_tipo); return { motoristaId: id, capacidadeKg: c.kg, capacidadeVolumes: c.volumes }; })());
+    const esc = motoristas.map(id => escolhas[id] ?? (() => { const c = capacidadePadrao(dados.motoristas.find(m => m.id === id)!.veiculo_tipo, diarias); return { motoristaId: id, capacidadeKg: c.kg, capacidadeVolumes: c.volumes }; })());
     const ped = dados.pedidos.filter(p => fixos.has(p.id));
     setMsg(null);
     try {
@@ -248,7 +250,7 @@ function CartaoRota({ r, nome, aberta, alternar, outras, mover, recolher, ocupad
             );
           })()}
           <span className="mt-1 block text-sm text-ink-soft">
-            {r.entregas} entregas · {Number(r.peso_kg).toLocaleString('pt-BR')} kg · {Number(r.km_previsto).toLocaleString('pt-BR')} km · {r.paradas[0] && hm(r.hora_saida)}–{fim && hm(fim)} · repasse {reais(r.repasse_previsto_centavos)}
+            {r.entregas} entregas · {Number(r.peso_kg).toLocaleString('pt-BR')} kg · {Number(r.km_previsto).toLocaleString('pt-BR')} km · {r.paradas[0] && hm(r.hora_saida)}–{fim && hm(fim)} · diária {reais(r.repasse_previsto_centavos)}
           </span>
         </span>
       </button>

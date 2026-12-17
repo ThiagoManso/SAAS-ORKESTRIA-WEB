@@ -100,7 +100,7 @@ export default function RotasMotorista() {
                 <p className="text-sm font-semibold capitalize text-ink-soft">{dia(r.data)}</p>
                 <p className="mt-1 text-lg font-semibold">{r.entregas} entregas · {Number(r.km_previsto).toLocaleString('pt-BR')} km · saída {hm(r.hora_saida)}</p>
                 <p className="text-sm text-ink-soft">{r.paradas.filter(p => p.tipo === 'coleta').length} coleta(s) · {Number(r.peso_kg).toLocaleString('pt-BR')} kg · cerca de {Math.round(r.duracao_prevista_min / 60 * 10) / 10} h</p>
-                <p className="mt-3 text-2xl font-bold text-ink">{reais(r.repasse_previsto_centavos)} <span className="text-sm font-medium text-ink-soft">a receber pela rota</span></p>
+                <p className="mt-3 text-2xl font-bold text-ink">{reais(r.repasse_previsto_centavos)} <span className="text-sm font-medium text-ink-soft">diária desta rota</span></p>
                 {r.status === 'planejada'
                   ? <button className="btn-signal mt-4 w-full py-3" onClick={() => aceitar(r)}>Aceitar rota</button>
                   : <>

@@ -49,7 +49,7 @@ async function corpo(req: Request) {
 
 // ---------- Pedido: validação e criação ----------
 type EntradaPedido = {
-  referencia?: string; servico?: string; observacao?: string;
+  referencia?: string; servico?: string; observacao?: string; valor_nota?: number;
   destinatario?: { nome?: string; telefone?: string; email?: string };
   endereco?: { cep?: string; rua?: string; numero?: string; complemento?: string; bairro?: string };
   volumes?: { peso_kg?: number; altura_cm?: number; largura_cm?: number; comprimento_cm?: number }[];
@@ -71,6 +71,7 @@ async function validar(e: EntradaPedido) {
   else if (!cepCoberto(cep)) erros.push('endereco.cep fora da área de cobertura (capital de SP)');
   if (!txt(e.endereco?.numero)) erros.push('endereco.numero é obrigatório');
   if (e.servico && e.servico !== 'dia_seguinte') erros.push('servico disponível: dia_seguinte');
+  if (e.valor_nota !== undefined && e.valor_nota !== null && !(Number(e.valor_nota) >= 0)) erros.push('valor_nota precisa ser um número em reais, maior ou igual a zero');
   if (!Array.isArray(e.volumes) || e.volumes.length === 0) erros.push('volumes precisa ter ao menos 1 item');
   else if (e.volumes.length > 50) erros.push('máximo de 50 volumes por pedido');
   else e.volumes.forEach((v, i) => { if (!(Number(v.peso_kg) > 0)) erros.push(`volumes[${i}].peso_kg precisa ser maior que zero`); });
@@ -92,6 +93,7 @@ async function criarPedido(conta: Conta, e: EntradaPedido) {
     destinatario_nome: txt(e.destinatario?.nome), destinatario_telefone: txt(so(e.destinatario?.telefone)),
     destinatario_email: txt(e.destinatario?.email), cep: v.cep, logradouro: v.rua, numero: txt(e.endereco?.numero),
     complemento: txt(e.endereco?.complemento), bairro: v.bairro, observacao: txt(e.observacao),
+    valor_nota_centavos: e.valor_nota != null && Number(e.valor_nota) > 0 ? Math.round(Number(e.valor_nota) * 100) : null,
   }).select('id').single();
   if (error) {
     if (error.message.includes('pedidos_ref_cliente')) throw new ErroApi(409, 'referencia_duplicada', `Já existe pedido com a referência "${e.referencia}".`);
@@ -105,13 +107,15 @@ async function criarPedido(conta: Conta, e: EntradaPedido) {
   return await lerPedido(conta, ped.id);
 }
 
-const CAMPOS = 'id, codigo_rastreio, referencia_cliente, servico, status, teste, destinatario_nome, destinatario_telefone, destinatario_email, cep, logradouro, numero, complemento, bairro, cidade, uf, peso_total_kg, valor_centavos, observacao, criado_em, atualizado_em, entregue_em, volumes(codigo_barras, peso_kg)';
+const CAMPOS = 'id, codigo_rastreio, referencia_cliente, servico, status, teste, destinatario_nome, destinatario_telefone, destinatario_email, cep, logradouro, numero, complemento, bairro, cidade, uf, peso_total_kg, valor_centavos, frete_centavos, ad_valorem_centavos, gris_centavos, icms_centavos, valor_nota_centavos, prazo_dias, regiao, observacao, criado_em, atualizado_em, entregue_em, volumes(codigo_barras, peso_kg)';
 
 // deno-lint-ignore no-explicit-any
 function formatar(p: any, eventos?: any[]) {
   return {
     id: p.id, codigo_rastreio: p.codigo_rastreio, referencia: p.referencia_cliente, status: p.status, servico: p.servico, teste: p.teste,
     valor_centavos: p.valor_centavos, peso_total_kg: Number(p.peso_total_kg),
+    preco: { frete_centavos: p.frete_centavos, ad_valorem_centavos: p.ad_valorem_centavos, gris_centavos: p.gris_centavos, icms_centavos: p.icms_centavos, valor_nota_centavos: p.valor_nota_centavos },
+    regiao: p.regiao, prazo_dias: p.prazo_dias,
     destinatario: { nome: p.destinatario_nome, telefone: p.destinatario_telefone, email: p.destinatario_email },
     endereco: { cep: p.cep, rua: p.logradouro, numero: p.numero, complemento: p.complemento, bairro: p.bairro, cidade: p.cidade, uf: p.uf },
     // deno-lint-ignore no-explicit-any
@@ -157,7 +161,7 @@ async function rotear(req: Request): Promise<Response> {
 
   if (m === 'POST' && partes[1] === 'cotacoes' && partes.length === 2) {
     const b = await corpo(req);
-    const { data } = await db.rpc('cotar', { p_cep: so(b.cep), p_peso_kg: Number(b.peso_kg), p_servico: 'dia_seguinte' });
+    const { data } = await db.rpc('cotar', { p_cep: so(b.cep), p_peso_kg: Number(b.peso_kg), p_servico: 'dia_seguinte', p_valor_nota: b.valor_nota != null ? Number(b.valor_nota) : null });
     return json(data);
   }
 

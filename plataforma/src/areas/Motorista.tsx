@@ -5,7 +5,7 @@ import InstalarApp from '../components/InstalarApp';
 import RotasMotorista from './motorista/Rotas';
 import { useAuth } from '../lib/auth';
 import { supabase, soDigitos } from '../lib/supabase';
-import { DOCUMENTOS, TERMOS_VERSAO, VEICULO, cpfValido, enviarDocumento, formatarCpf, type Documento, type TipoDoc } from '../lib/motoristas';
+import { DOCUMENTOS, TERMOS_VERSAO, VEICULO, VEICULOS, cnhPermite, cpfValido, enviarDocumento, formatarCpf, type Documento, type TipoDoc } from '../lib/motoristas';
 
 type Cadastro = {
   id: string; nome: string; cpf: string; telefone: string; cnh_numero: string | null; cnh_categoria: string | null; cnh_validade: string | null;
@@ -135,7 +135,7 @@ function FormDados({ cad, nomeInicial, usuarioId, salvo }: { cad: Cadastro | nul
     if (cep && cep.length !== 8) return setErro('O CEP precisa ter 8 números.');
     if (!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(placa)) return setErro('Placa inválida. Use o formato ABC1D23 ou ABC1234.');
     if (f.cnh_validade && f.cnh_validade < new Date().toISOString().slice(0, 10)) return setErro('A CNH está vencida. Só é possível cadastrar com CNH válida.');
-    if (f.veiculo_tipo === 'moto' ? !f.cnh_categoria.includes('A') : !/[BCDE]/.test(f.cnh_categoria)) return setErro(`A categoria da CNH não permite dirigir ${f.veiculo_tipo === 'moto' ? 'moto' : 'esse veículo'}.`);
+    if (!cnhPermite(f.cnh_categoria, f.veiculo_tipo)) return setErro(`A CNH categoria ${f.cnh_categoria} não permite dirigir ${VEICULO[f.veiculo_tipo]}.`);
     setSalvando(true);
     const dados = {
       nome: f.nome.trim(), cpf, telefone: tel, cep_base: cep || null, cnh_numero: soDigitos(f.cnh_numero), cnh_categoria: f.cnh_categoria,
@@ -163,7 +163,7 @@ function FormDados({ cad, nomeInicial, usuarioId, salvo }: { cad: Cadastro | nul
       <label className="field">Validade da CNH<input required type="date" value={f.cnh_validade} onChange={set('cnh_validade')} /></label>
       <label className="field">Veículo
         <select value={f.veiculo_tipo} onChange={set('veiculo_tipo')}>
-          <option value="moto">Moto</option><option value="carro">Carro</option><option value="utilitario">Utilitário (van, Fiorino)</option>
+          {VEICULOS.map(v => <option key={v.id} value={v.id}>{v.nome}</option>)}
         </select>
       </label>
       <label className="field">Placa<input required autoCapitalize="characters" value={f.veiculo_placa} onChange={set('veiculo_placa')} placeholder="ABC1D23" /></label>

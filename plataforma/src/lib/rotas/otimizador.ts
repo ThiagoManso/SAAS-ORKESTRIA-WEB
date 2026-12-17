@@ -8,7 +8,7 @@
 export type Matriz = { dur: number[][]; dist: number[][] }; // segundos e metros entre pontos (índices)
 
 export type Veiculo = {
-  id: string; tipo: 'moto' | 'carro' | 'utilitario';
+  id: string; tipo: string;
   capacidadeKg: number; capacidadeVolumes: number;
   inicio: number | null; // índice do ponto de saída (base do motorista) ou null = começa na primeira coleta
 };
@@ -22,11 +22,19 @@ export type Parada = { tipo: 'coleta' | 'entrega'; ponto: number; cliente: strin
 export type RotaPlanejada = { veiculo: string; paradas: Parada[]; kmPrevisto: number; duracaoMin: number; pesoKg: number; volumes: number; passouJornada: boolean };
 export type Plano = { rotas: RotaPlanejada[]; semRota: { pedido: string; motivo: string }[] };
 
-export const CAPACIDADE: Record<Veiculo['tipo'], { kg: number; volumes: number; fatorTempo: number }> = {
+// Capacidade padrão (a torre usa a da tabela de diárias) e velocidade relativa no trânsito
+export const CAPACIDADE: Record<string, { kg: number; volumes: number; fatorTempo: number }> = {
   moto: { kg: 30, volumes: 25, fatorTempo: 0.85 },
   carro: { kg: 200, volumes: 60, fatorTempo: 1 },
-  utilitario: { kg: 600, volumes: 120, fatorTempo: 1.1 },
+  utilitario: { kg: 600, volumes: 120, fatorTempo: 1 },
+  van: { kg: 1500, volumes: 250, fatorTempo: 1.05 },
+  vuc: { kg: 3000, volumes: 400, fatorTempo: 1.1 },
+  tres_quartos: { kg: 4000, volumes: 500, fatorTempo: 1.1 },
+  toco: { kg: 6000, volumes: 600, fatorTempo: 1.15 },
+  truck: { kg: 12000, volumes: 900, fatorTempo: 1.2 },
+  carreta: { kg: 25000, volumes: 1500, fatorTempo: 1.3 },
 };
+const fatorTempo = (tipo: string) => CAPACIDADE[tipo]?.fatorTempo ?? 1;
 const SERVICO_COLETA_S = 10 * 60, SERVICO_COLETA_VOL_S = 30, SERVICO_ENTREGA_S = 4 * 60;
 
 type Rota = { v: Veiculo; pedidos: Pedido[]; seq: number[] /* pontos das entregas na ordem */; coletas: string[] };
@@ -134,7 +142,7 @@ export function otimizar(e: Entrada): Plano {
 
   const tempoRota = (r: Rota) => {
     if (!r.pedidos.length) return 0;
-    const fator = CAPACIDADE[r.v.tipo].fatorTempo;
+    const fator = fatorTempo(r.v.tipo);
     let t = 0, a = r.v.inicio;
     for (const c of r.coletas) {
       const p = e.coletas[c]; if (a !== null) t += T(a, p) * fator;
@@ -210,7 +218,7 @@ export function otimizar(e: Entrada): Plano {
 
   // ---------- 5. Horários ----------
   const planejadas: RotaPlanejada[] = rotas.filter(r => r.pedidos.length).map(r => {
-    const fator = CAPACIDADE[r.v.tipo].fatorTempo;
+    const fator = fatorTempo(r.v.tipo);
     const paradas: Parada[] = [];
     let t = e.saidaMs, a = r.v.inicio, km = 0;
     const porCliente = (c: string) => r.pedidos.filter(p => p.cliente === c).reduce((s, p) => s + p.volumes, 0);
