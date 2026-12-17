@@ -7,8 +7,9 @@ import { Logo, Aviso } from '../components/Shell';
 
 export default function Entrar() {
   const { sessao, perfil, carregando } = useAuth();
-  const [modo, setModo] = useState<'entrar' | 'criar'>('entrar');
-  const [tipo, setTipo] = useState<'cliente' | 'motorista'>('cliente');
+  const convite = new URLSearchParams(window.location.search).has('motorista');
+  const [modo, setModo] = useState<'entrar' | 'criar'>(convite ? 'criar' : 'entrar');
+  const [tipo, setTipo] = useState<'cliente' | 'motorista'>(convite ? 'motorista' : 'cliente');
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');

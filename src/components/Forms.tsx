@@ -66,6 +66,15 @@ export function TrackForm() {
 }
 
 export function PartnerButton({ kind }: { kind: 'motorista' | 'ponto' }) {
+  if (kind === 'motorista') {
+    return (
+      <a className="btn-line" href="https://orkestria-plataforma.vercel.app/entrar?motorista">Quero ser motorista parceiro</a>
+    );
+  }
+  return <PartnerContact kind={kind} />;
+}
+
+function PartnerContact({ kind }: { kind: 'motorista' | 'ponto' }) {
   const [state, setState] = useState<'idle' | 'sent' | 'nocontact'>('idle');
   const label = kind === 'motorista' ? 'Quero ser motorista parceiro' : 'Quero ser ponto de retirada';
   return (
