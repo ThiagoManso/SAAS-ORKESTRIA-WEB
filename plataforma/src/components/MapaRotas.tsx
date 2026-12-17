@@ -25,7 +25,10 @@ export default function MapaRotas({ rotas, pendentes, clientes, destaque, modoMa
     }).addTo(m);
     m.on('click', e => clique.current(e.latlng.lat, e.latlng.lng));
     mapa.current = m; camada.current = L.layerGroup().addTo(m);
-    return () => { m.remove(); mapa.current = null; };
+    // o mapa nasce antes de a página terminar o layout: recalcula o tamanho quando a caixa muda
+    const obs = new ResizeObserver(() => m.invalidateSize());
+    obs.observe(caixa.current!);
+    return () => { obs.disconnect(); m.remove(); mapa.current = null; };
   }, []);
 
   useEffect(() => { if (caixa.current) caixa.current.style.cursor = modoMarcar ? 'crosshair' : ''; }, [modoMarcar]);
@@ -68,7 +71,7 @@ export default function MapaRotas({ rotas, pendentes, clientes, destaque, modoMa
         .bindTooltip(`Coleta · ${c.nome}`).addTo(g);
     }
     const assinatura = rotas.map(r => r.id + r.paradas.length).join() + '|' + pendentes.length + '|' + clientes.length;
-    if (limites.length && assinatura !== ultimoEnquadre.current) { m.fitBounds(L.latLngBounds(limites), { padding: [30, 30], maxZoom: 15 }); ultimoEnquadre.current = assinatura; }
+    if (limites.length && assinatura !== ultimoEnquadre.current) { m.invalidateSize(); m.fitBounds(L.latLngBounds(limites), { padding: [30, 30], maxZoom: 15 }); ultimoEnquadre.current = assinatura; }
   }, [rotas, pendentes, clientes, destaque]);
 
   return <div ref={caixa} className="h-[560px] w-full rounded-xl border border-line" role="application" aria-label="Mapa das rotas" />;
