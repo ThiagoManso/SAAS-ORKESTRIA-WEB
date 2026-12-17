@@ -4,6 +4,7 @@ import {
   Menu, X, MapPinned, Webhook, Route, Users, Zap, CalendarClock, CalendarCheck2, PackageOpen,
   Undo2, Store, ShoppingBag, Factory, Building2, Network, Truck, BrainCircuit, Clock4, Shuffle,
   ShieldCheck, MessageCircle, Mail, Check,
+  ArrowUpRight,
 } from 'lucide-react';
 import RouteMap from './components/RouteMap';
 import { QuoteForm, TrackForm, PartnerButton } from './components/Forms';
@@ -87,43 +88,43 @@ const FAQ: [string, string][] = [
 ];
 
 const CODE = [
-  { label: 'Cotação', code: `POST /v1/cotacoes
+  { label: 'Cotação', code: `POST /api/v1/cotacoes
+Authorization: Bearer ork_test_…
 {
-  "origem":  "06454-000",
-  "destino": "04538-133",
+  "cep": "04538-133",
   "peso_kg": 1.4
 }
 
 200 OK
 {
-  "opcoes": [
-    { "servico": "mesmo_dia",    "prazo": "hoje"   },
-    { "servico": "dia_seguinte", "prazo": "amanhã" }
-  ]
+  "atendido": true,
+  "valor_centavos": 1590,
+  "prazo": "dia seguinte à coleta"
 }` },
-  { label: 'Criar entrega', code: `POST /v1/pedidos
+  { label: 'Criar entrega', code: `POST /api/v1/pedidos
 {
-  "servico": "dia_seguinte",
-  "coleta":  { "cep": "06454-000" },
-  "destino": { "nome": "Ana Souza", "cep": "04538-133", "numero": "1200" },
+  "referencia": "NF-1001",
+  "destinatario": { "nome": "Ana Souza" },
+  "endereco": { "cep": "04538-133", "numero": "1200" },
   "volumes": [{ "peso_kg": 1.4 }]
 }
 
 201 Created
 {
-  "id": "ork_8F3K2Q",
-  "status": "aguardando_coleta",
-  "rastreio": "https://orkestriaos.com.br/r/8F3K2Q"
+  "codigo_rastreio": "OR8F3K2QXT",
+  "status": "criado",
+  "etiqueta_url": "…/pedidos/…/etiqueta",
+  "rastreio_url": "…/r/OR8F3K2QXT"
 }` },
   { label: 'Webhook', code: `POST https://sualoja.com.br/frete
+X-Orkestria-Evento: pedido.entregue
+X-Orkestria-Assinatura: sha256=…
 {
   "evento": "pedido.entregue",
-  "id": "ork_8F3K2Q",
-  "entregue_em": "2026-12-17T14:20:00-03:00",
-  "comprovante": {
-    "foto": "https://…/8F3K2Q.jpg",
-    "recebedor": "Ana Souza"
-  }
+  "codigo_rastreio": "OR8F3K2QXT",
+  "referencia": "NF-1001",
+  "status": "entregue",
+  "entregue_em": "2026-12-18T14:20:00-03:00"
 }` },
 ];
 
@@ -311,13 +312,16 @@ export default function App() {
             <Reveal>
               <h2 className="h2">Integre em poucos passos</h2>
               <p className="lead mt-4">
-                Uma API REST simples para cotar, criar entregas, acompanhar cada pacote e receber avisos automáticos. Documentação e ambiente de testes para os primeiros clientes.
+                Uma API REST simples para cotar, criar entregas, acompanhar cada pacote e receber avisos automáticos. Documentação aberta e chaves de teste para integrar sem risco.
               </p>
               <ul className="mt-8 grid gap-3 sm:grid-cols-2">
                 {['Cotação por CEP no checkout', 'Pedidos um a um ou em lote', 'Etiqueta com código de barras e QR', 'Coleta agendada', 'Rastreio com link público', 'Avisos por webhook'].map(t => (
                   <li key={t} className="flex items-start gap-2.5"><Check size={18} className="mt-0.5 shrink-0 text-route" aria-hidden />{t}</li>
                 ))}
               </ul>
+              <a href="https://orkestria-plataforma.vercel.app/desenvolvedores" className="mt-8 inline-flex items-center gap-2 font-semibold text-route underline-offset-4 hover:underline">
+                Ver a documentação da API <ArrowUpRight size={18} aria-hidden />
+              </a>
             </Reveal>
             <Reveal delay={0.1}><CodeTabs tabs={CODE} /></Reveal>
           </div>
