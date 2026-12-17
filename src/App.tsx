@@ -9,6 +9,7 @@ import {
 import RouteMap from './components/RouteMap';
 import { QuoteForm, TrackForm, PartnerButton } from './components/Forms';
 import PontosMapa from './components/PontosMapa';
+import Simulador from './components/Simulador';
 import { Reveal, Marquee, Faq, CodeTabs } from './components/Blocks';
 import { CONTACT, sendContact, LINKS } from './config';
 
@@ -33,6 +34,7 @@ const NAV = [
   ['Como funciona', '#como-funciona'],
   ['API', '#api'],
   ['Planos', '#planos'],
+  ['Para motoristas', '#simulador'],
   ['Dúvidas', '#duvidas'],
 ];
 
@@ -377,8 +379,19 @@ export default function App() {
           </div>
         </section>
 
+        {/* Simulador de diária */}
+        <section id="simulador" className="section bg-white">
+          <div className="wrap">
+            <Reveal>
+              <h2 className="h2">Simule quanto você pode ganhar dirigindo</h2>
+              <p className="lead mt-4">Escolha o seu veículo, informe os km que roda no dia e veja a diária e o ganho líquido depois do combustível.</p>
+            </Reveal>
+            <div className="mt-10"><Simulador /></div>
+          </div>
+        </section>
+
         {/* Cotação */}
-        <section id="cotacao" className="section bg-white">
+        <section id="cotacao" className="section">
           <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
             <Reveal>
               <h2 className="h2">Cote o frete da sua operação</h2>
@@ -483,6 +496,7 @@ export default function App() {
               <li><a href="#como-funciona" className="hover:text-white">Como funciona</a></li>
               <li><a href="#api" className="hover:text-white">API</a></li>
               <li><a href="#planos" className="hover:text-white">Planos</a></li>
+              <li><a href="#simulador" className="hover:text-white">Simulador do motorista</a></li>
               <li><a href="#rastreio" className="hover:text-white">Parcerias</a></li>
               <li><a href="#duvidas" className="hover:text-white">Dúvidas</a></li>
             </ul>
