@@ -1,0 +1,2 @@
+-- ajuste aplicado fora de migração: endereço alterado sempre volta para a fila de localização
+-- (removida a condição geo_status <> 'manual' em privado.antes_salvar_ponto)

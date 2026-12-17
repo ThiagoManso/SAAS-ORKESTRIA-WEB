@@ -7,6 +7,7 @@ import RastreioPublico from './pages/Rastreio';
 import Cliente from './areas/Cliente';
 import Motorista from './areas/Motorista';
 import Torre from './areas/Torre';
+import Ponto from './areas/Ponto';
 import Integracao from './areas/cliente/Integracao';
 import Desenvolvedores from './pages/Desenvolvedores';
 import './index.css';
@@ -38,6 +39,7 @@ createRoot(document.getElementById('root')!).render(
           <Route path="/cliente/integracao" element={<Protegida papeis={['cliente']}><Integracao /></Protegida>} />
           <Route path="/desenvolvedores" element={<Desenvolvedores />} />
           <Route path="/motorista" element={<Protegida papeis={['motorista']}><Motorista /></Protegida>} />
+          <Route path="/ponto" element={<Protegida papeis={['ponto']}><Ponto /></Protegida>} />
           <Route path="/torre" element={<Protegida papeis={['operacao', 'admin']}><Torre /></Protegida>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

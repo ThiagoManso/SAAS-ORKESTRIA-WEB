@@ -1,21 +1,22 @@
 import React, { useEffect, useState } from 'react';
-import { Users, Building2, Truck, Package, Tags, Route } from 'lucide-react';
+import { Users, Building2, Truck, Package, Tags, Route, Store } from 'lucide-react';
 import TorrePedidos from './torre/TorrePedidos';
 import TorrePrecos from './torre/TorrePrecos';
 import TorreMotoristas from './torre/TorreMotoristas';
 import TorreRotas from './torre/TorreRotas';
+import TorrePontos from './torre/TorrePontos';
 import Shell, { Aviso } from '../components/Shell';
 import { useAuth } from '../lib/auth';
 import { supabase, Perfil, Papel, soDigitos } from '../lib/supabase';
 
 type Empresa = { id: string; razao_social: string; cnpj: string; coleta_cep: string; plano: string; ativo: boolean };
 
-const PAPEIS: [Papel, string][] = [['cliente', 'Cliente'], ['motorista', 'Motorista'], ['operacao', 'Operação'], ['admin', 'Admin']];
+const PAPEIS: [Papel, string][] = [['cliente', 'Cliente'], ['motorista', 'Motorista'], ['ponto', 'Balcão'], ['operacao', 'Operação'], ['admin', 'Admin']];
 const fmtCnpj = (c: string) => c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
 
 export default function Torre() {
-  const [aba, setAba] = useState<'pedidos' | 'rotas' | 'usuarios' | 'empresas' | 'motoristas' | 'precos'>('pedidos');
-  const abas = [['pedidos', 'Pedidos', Package], ['rotas', 'Rotas', Route], ['usuarios', 'Usuários', Users], ['empresas', 'Empresas', Building2], ['motoristas', 'Motoristas', Truck], ['precos', 'Preços', Tags]] as const;
+  const [aba, setAba] = useState<'pedidos' | 'rotas' | 'pontos' | 'usuarios' | 'empresas' | 'motoristas' | 'precos'>('pedidos');
+  const abas = [['pedidos', 'Pedidos', Package], ['rotas', 'Rotas', Route], ['usuarios', 'Usuários', Users], ['empresas', 'Empresas', Building2], ['motoristas', 'Motoristas', Truck], ['pontos', 'Balcões', Store], ['precos', 'Preços', Tags]] as const;
   return (
     <Shell>
       <h1 className="text-3xl font-semibold">Torre de controle</h1>
@@ -34,6 +35,7 @@ export default function Torre() {
         {aba === 'usuarios' && <Usuarios />}
         {aba === 'empresas' && <Empresas />}
         {aba === 'motoristas' && <TorreMotoristas />}
+        {aba === 'pontos' && <TorrePontos />}
       </div>
     </Shell>
   );

@@ -19,6 +19,7 @@ export const Logo = ({ light = false }: { light?: boolean }) => (
 const NOME_AREA: Record<string, string> = {
   cliente: 'Painel do cliente',
   motorista: 'App do motorista',
+  ponto: 'Balcão de retirada',
   operacao: 'Torre de controle',
   admin: 'Torre de controle',
 };

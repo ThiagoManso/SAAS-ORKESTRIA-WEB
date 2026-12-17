@@ -11,6 +11,7 @@ export const LINKS = {
   entrar: `${PLATAFORMA}/entrar`,
   criarEmpresa: `${PLATAFORMA}/entrar?empresa`,
   motorista: `${PLATAFORMA}/entrar?motorista`,
+  ponto: `${PLATAFORMA}/entrar?ponto`,
   rastreio: `${PLATAFORMA}/r`,
   desenvolvedores: `${PLATAFORMA}/desenvolvedores`,
 };

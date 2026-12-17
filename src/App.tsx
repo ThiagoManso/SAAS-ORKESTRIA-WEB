@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import RouteMap from './components/RouteMap';
 import { QuoteForm, TrackForm, PartnerButton } from './components/Forms';
+import PontosMapa from './components/PontosMapa';
 import { Reveal, Marquee, Faq, CodeTabs } from './components/Blocks';
 import { CONTACT, sendContact, LINKS } from './config';
 
@@ -422,6 +423,17 @@ export default function App() {
           </div>
         </section>
 
+        {/* Balcões de retirada */}
+        <section id="pontos" className="section bg-white">
+          <div className="wrap">
+            <Reveal>
+              <h2 className="h2 max-w-[24ch]">Balcões de retirada perto do seu cliente</h2>
+              <p className="lead mt-4 max-w-[60ch]">Quando ninguém pode receber em casa, o pacote fica num comércio do bairro. Veja onde estão os balcões Orkestria.</p>
+            </Reveal>
+            <div className="mt-10"><PontosMapa /></div>
+          </div>
+        </section>
+
         {/* Dúvidas */}
         <section id="duvidas" className="section bg-white">
           <div className="wrap grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
@@ -481,6 +493,7 @@ export default function App() {
               <li><a href={LINKS.entrar} className="hover:text-white">Entrar na plataforma</a></li>
               <li><a href={LINKS.criarEmpresa} className="hover:text-white">Criar conta de empresa</a></li>
               <li><a href={LINKS.motorista} className="hover:text-white">Seja motorista parceiro</a></li>
+              <li><a href={LINKS.ponto} className="hover:text-white">Seja um ponto de retirada</a></li>
               <li><a href={LINKS.rastreio} className="hover:text-white">Rastrear encomenda</a></li>
               <li><a href={LINKS.desenvolvedores} className="hover:text-white">Desenvolvedores (API)</a></li>
             </ul>

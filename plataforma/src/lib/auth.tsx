@@ -53,4 +53,4 @@ export function useAuth() {
 }
 
 export const destinoDoPapel = (papel?: string) =>
-  papel === 'motorista' ? '/motorista' : papel === 'operacao' || papel === 'admin' ? '/torre' : '/cliente';
+  papel === 'motorista' ? '/motorista' : papel === 'ponto' ? '/ponto' : papel === 'operacao' || papel === 'admin' ? '/torre' : '/cliente';

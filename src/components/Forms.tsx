@@ -66,20 +66,7 @@ export function PartnerButton({ kind }: { kind: 'motorista' | 'ponto' }) {
       <a className="btn-line" href={LINKS.motorista}>Quero ser motorista parceiro</a>
     );
   }
-  return <PartnerContact kind={kind} />;
-}
-
-function PartnerContact({ kind }: { kind: 'motorista' | 'ponto' }) {
-  const [state, setState] = useState<'idle' | 'sent' | 'nocontact'>('idle');
-  const label = kind === 'motorista' ? 'Quero ser motorista parceiro' : 'Quero ser ponto de retirada';
-  return (
-    <div className="flex flex-col items-start gap-2">
-      <button className="btn-line" onClick={() => setState(sendContact(label, ['Nome:', 'Cidade:', kind === 'motorista' ? 'Veículo:' : 'Endereço da loja:']) ? 'sent' : 'nocontact')}>
-        {label}
-      </button>
-      <Notice state={state} />
-    </div>
-  );
+  return <a className="btn-line" href={LINKS.ponto}>Quero ser ponto de retirada</a>;
 }
 
 export { hasContact };

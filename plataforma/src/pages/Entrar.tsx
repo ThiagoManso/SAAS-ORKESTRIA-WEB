@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { Building2, Truck } from 'lucide-react';
+import { Building2, Truck, Store } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { useAuth, destinoDoPapel } from '../lib/auth';
 import { Logo, Aviso } from '../components/Shell';
@@ -8,9 +8,9 @@ import { Logo, Aviso } from '../components/Shell';
 export default function Entrar() {
   const { sessao, perfil, carregando } = useAuth();
   const qs = new URLSearchParams(window.location.search);
-  const convite = qs.has('motorista');
-  const [modo, setModo] = useState<'entrar' | 'criar'>(convite || qs.has('empresa') ? 'criar' : 'entrar');
-  const [tipo, setTipo] = useState<'cliente' | 'motorista'>(convite ? 'motorista' : 'cliente');
+  const convite = qs.has('motorista') ? 'motorista' : qs.has('ponto') ? 'ponto' : qs.has('empresa') ? 'cliente' : null;
+  const [modo, setModo] = useState<'entrar' | 'criar'>(convite ? 'criar' : 'entrar');
+  const [tipo, setTipo] = useState<'cliente' | 'motorista' | 'ponto'>(convite ?? 'cliente');
   const [nome, setNome] = useState('');
   const [email, setEmail] = useState('');
   const [senha, setSenha] = useState('');
@@ -59,15 +59,15 @@ export default function Entrar() {
           <form onSubmit={enviar} className="mt-8 flex flex-col gap-4">
             {modo === 'criar' && (
               <>
-                <div role="radiogroup" aria-label="Tipo de conta" className="grid grid-cols-2 gap-3">
-                  {([['cliente', 'Sou empresa', Building2], ['motorista', 'Sou motorista parceiro', Truck]] as const).map(([v, t, Icon]) => (
+                <div role="radiogroup" aria-label="Tipo de conta" className="grid grid-cols-3 gap-2">
+                  {([['cliente', 'Sou empresa que envia', Building2], ['motorista', 'Sou motorista parceiro', Truck], ['ponto', 'Quero ser balcão de retirada', Store]] as const).map(([v, t, Icon]) => (
                     <button type="button" role="radio" aria-checked={tipo === v} key={v} onClick={() => setTipo(v)}
-                      className={`card flex flex-col items-start gap-2 p-4 text-left text-sm font-semibold transition-colors ${tipo === v ? '!border-route ring-2 ring-route/30' : 'hover:border-ink/30'}`}>
+                      className={`card flex flex-col items-start gap-2 p-3 text-left text-[13px] leading-snug font-semibold transition-colors ${tipo === v ? '!border-route ring-2 ring-route/30' : 'hover:border-ink/30'}`}>
                       <Icon size={20} className="text-route" aria-hidden />{t}
                     </button>
                   ))}
                 </div>
-                <label className="field">Seu nome<input required autoComplete="name" value={nome} onChange={e => setNome(e.target.value)} /></label>
+                <label className="field">{tipo === 'ponto' ? 'Nome do responsável' : 'Seu nome'}<input required autoComplete="name" value={nome} onChange={e => setNome(e.target.value)} /></label>
               </>
             )}
             <label className="field">E-mail<input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>

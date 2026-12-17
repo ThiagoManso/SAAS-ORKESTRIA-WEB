@@ -9,7 +9,7 @@ export const supabase = createClient(URL, CHAVE_PUBLICA, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
 
-export type Papel = 'cliente' | 'motorista' | 'operacao' | 'admin';
+export type Papel = 'cliente' | 'motorista' | 'ponto' | 'operacao' | 'admin';
 
 export type Perfil = {
   id: string;
